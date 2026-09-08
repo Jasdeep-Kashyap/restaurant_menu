@@ -35,8 +35,8 @@
             <h4>Contact</h4>
             <ul>
                 <li>📍Plot No. 21, Ward 5/B, Adipur,<br>Gandhidham, Gujarat 370205</li>
-                <li>📞 +91 90994-34638</li>
-                <li>✉️ hello@restaurantmanagement.com</li>
+                <li>📞 +91 90994-XXXXX</li>
+                <li>✉️ jasdeepkashyap1@gmail.com</li>
             </ul>
         </div>
     </div>
