@@ -1,0 +1,666 @@
+/* admin theme overrides */
+body {
+    background: var(--bg);
+    color: var(--text);
+}
+
+/* unified admin subnav */
+.admin-subnav {
+    position: sticky;
+    top: var(--nav-height);
+    z-index: 90;
+    background: rgba(250, 243, 230, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--card-border);
+    padding: 10px 24px;
+}
+
+.admin-subnav-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.admin-subnav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.admin-subnav-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    transition: all var(--transition);
+}
+
+.admin-subnav-links a:hover,
+.admin-subnav-links a.active {
+    background: var(--caramel);
+    color: var(--surface);
+    border-color: var(--caramel);
+}
+
+/* admin.php cards and panels */
+.adm-stat,
+.adm-reservation-card,
+.adm-table-wrap,
+.adm-section-card,
+.adm-modal-box,
+.page-vis-item,
+.cred-step,
+.od-stat-card,
+.od-stat,
+.od-card,
+.od-summary-bar,
+.od-modal,
+.ta-stat-card,
+.ta-stat,
+.ta-card,
+.ta-list-wrap,
+.ta-records-wrap {
+    background: var(--surface) !important;
+    border: 1px solid var(--card-border) !important;
+    color: var(--text) !important;
+    box-shadow: var(--shadow-sm) !important;
+}
+
+/* hide empty icon boxes */
+.adm-stat-ico,
+.adm-section-ico,
+.ta-stat-ico,
+.od-stat-ico,
+.modal-ico,
+.od-modal-icon,
+.adm-empty span {
+    display: none !important;
+}
+
+/* filter pills */
+.adm-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.adm-filters .cat-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    color: var(--text-soft);
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all var(--transition);
+}
+
+.adm-filters .cat-btn:hover,
+.adm-filters .cat-btn.active {
+    background: var(--caramel);
+    color: var(--surface);
+    border-color: var(--caramel);
+}
+
+.adm-table-hdr {
+    padding: 14px 20px !important;
+    border-radius: var(--radius-md) var(--radius-md) 0 0 !important;
+    border: 1px solid var(--card-border) !important;
+    border-bottom: none !important;
+}
+
+.adm-table-hdr-title {
+    color: var(--text) !important;
+    font-family: var(--font-script) !important;
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+}
+
+.ta-public-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--caramel) !important;
+    color: var(--surface) !important;
+    font-weight: 600;
+    font-size: 0.88rem;
+}
+
+.ta-public-btn:hover {
+    background: var(--caramel-dark) !important;
+}
+
+/* table admin badges and filters */
+.ta-filter-btn,
+.ta-view-btn {
+    background: var(--surface) !important;
+    border: 1px solid var(--card-border) !important;
+    color: var(--text-soft) !important;
+    min-height: 36px;
+    padding: 6px 14px !important;
+}
+
+.ta-view-toggle {
+    display: inline-flex;
+    gap: 6px;
+    padding: 4px;
+    background: var(--bg-soft) !important;
+    border: 1px solid var(--card-border) !important;
+    border-radius: 999px !important;
+}
+
+.ta-view-btn {
+    width: auto !important;
+    height: auto !important;
+    border-radius: 999px !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+}
+
+.ta-filter-btn.active,
+.ta-view-btn.active {
+    background: var(--caramel) !important;
+    border-color: var(--caramel) !important;
+    color: var(--surface) !important;
+}
+
+.ta-zone-main {
+    background: rgba(198, 139, 89, 0.16) !important;
+    color: var(--caramel-dark) !important;
+    border: 1px solid rgba(198, 139, 89, 0.35) !important;
+}
+
+.ta-zone-patio {
+    background: var(--olive-soft) !important;
+    color: var(--olive-dark) !important;
+    border: 1px solid rgba(107, 122, 75, 0.35) !important;
+}
+
+.ta-status-free,
+.ta-pill-free {
+    background: var(--olive-soft) !important;
+    color: var(--olive-dark) !important;
+    border: 1px solid rgba(107, 122, 75, 0.3) !important;
+}
+
+.ta-status-reserved,
+.ta-pill-reserved {
+    background: var(--error-soft) !important;
+    color: var(--error) !important;
+    border: 1px solid rgba(192, 57, 43, 0.3) !important;
+}
+
+/* table hover tooltip */
+.ta-hover-tooltip {
+    background: var(--surface) !important;
+    border: 1px solid var(--card-border) !important;
+    box-shadow: var(--shadow-md) !important;
+    color: var(--text) !important;
+}
+
+.ta-hover-tooltip::after {
+    border-top-color: var(--surface) !important;
+}
+
+.ta-tt-title {
+    color: var(--caramel-dark) !important;
+    border-bottom: 1px solid var(--card-border) !important;
+}
+
+.ta-tt-empty {
+    background: var(--olive-soft) !important;
+    border: 1px solid rgba(107, 122, 75, 0.28) !important;
+    color: var(--olive-dark) !important;
+}
+
+.ta-tt-item {
+    background: var(--bg-soft) !important;
+    border: 1px solid var(--card-border) !important;
+}
+
+.ta-tt-time {
+    color: var(--text) !important;
+}
+
+.ta-tt-meta {
+    color: var(--muted) !important;
+}
+
+.ta-toggle-btn {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+}
+
+/* orders page consistency */
+.od-wrap {
+    padding-top: 36px !important;
+}
+
+.od-card-hdr {
+    border-bottom: 1px solid var(--card-border) !important;
+}
+
+.od-order-num {
+    background: rgba(198, 139, 89, 0.16) !important;
+    color: var(--caramel-dark) !important;
+    border: 1px solid rgba(198, 139, 89, 0.3) !important;
+}
+
+.od-item-bullet {
+    background: var(--caramel) !important;
+}
+
+.od-item-count,
+.od-results-summary,
+.od-total-lbl,
+.back-link {
+    color: var(--muted) !important;
+}
+
+.back-link:hover {
+    color: var(--caramel-dark) !important;
+}
+
+.od-card-footer {
+    background: var(--bg-soft) !important;
+    border-top: 1px solid var(--card-border) !important;
+}
+
+.od-total-val {
+    color: var(--olive-dark) !important;
+}
+
+.od-serve-btn {
+    background: var(--olive-soft) !important;
+    color: var(--olive-dark) !important;
+    border: 1px solid rgba(107, 122, 75, 0.35) !important;
+}
+
+.od-serve-btn:hover {
+    background: var(--olive) !important;
+    color: var(--surface) !important;
+}
+
+.od-empty {
+    background: var(--surface) !important;
+    border: 1px solid var(--card-border) !important;
+    color: var(--text) !important;
+}
+
+.od-empty p,
+.od-empty h2 {
+    color: var(--text) !important;
+}
+
+.od-modal-cancel {
+    background: var(--bg-soft) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--card-border) !important;
+}
+
+.od-modal-confirm {
+    background: var(--olive) !important;
+    color: var(--surface) !important;
+    border: none !important;
+}
+
+.od-modal-confirm:hover {
+    background: var(--olive-dark) !important;
+}
+
+.adm-stat:hover,
+.adm-reservation-card:hover,
+.page-vis-item:hover {
+    border-color: var(--caramel) !important;
+    box-shadow: var(--shadow-md) !important;
+}
+
+/* headings and text */
+.adm-stat-val,
+.adm-nc strong,
+.adm-price,
+.adm-reservation-card-title,
+.adm-section-title,
+.page-vis-name,
+.adm-modal-box h2,
+.adm-modal-box h3,
+.od-stat-val,
+.od-customer,
+.od-price,
+.od-modal h3,
+.od-item-name,
+.od-card-header h3,
+.ta-stat-val,
+.ta-card-name,
+.ta-title,
+.ta-records-title,
+.cred-step-title {
+    color: var(--text) !important;
+}
+
+.adm-stat-lbl,
+.adm-nc small,
+.adm-section-sub,
+.adm-section-arrow,
+.page-vis-url,
+.cred-step-body p,
+.cred-step-desc,
+.od-stat-lbl,
+.od-time,
+.od-modal p,
+.od-item-qty,
+.ta-stat-lbl,
+.ta-card-meta,
+.ta-subtitle {
+    color: var(--muted) !important;
+}
+
+.adm-cat {
+    background: var(--bg-soft) !important;
+    border: 1px solid var(--card-border) !important;
+    color: var(--text-soft) !important;
+}
+
+/* tables */
+.adm-table-wrap thead th,
+.ta-list-table th,
+.ta-records-table th {
+    background: var(--bg-soft) !important;
+    color: var(--muted) !important;
+    border-bottom: 1px solid var(--card-border) !important;
+}
+
+.adm-table-wrap tbody tr {
+    border-bottom: 1px solid var(--card-border) !important;
+}
+
+.adm-table-wrap tbody tr:hover,
+.ta-list-table tr:hover td {
+    background: var(--bg-soft) !important;
+}
+
+.adm-table-wrap tbody td,
+.ta-list-table td,
+.ta-records-table td {
+    border-bottom: 1px solid var(--card-border) !important;
+    color: var(--text) !important;
+}
+
+.adm-table-hdr,
+.ta-records-hdr,
+.od-item-row {
+    background: var(--bg-soft) !important;
+    border-bottom: 1px solid var(--card-border) !important;
+}
+
+.adm-section-hdr {
+    background: transparent !important;
+    border-bottom: none !important;
+}
+
+.adm-section-card.open .adm-section-hdr {
+    border-bottom: 1px solid var(--card-border) !important;
+}
+
+/* inputs and selects */
+.adm-search,
+.adm-filter,
+.adm-filters input,
+.adm-filters select,
+.adm-field input,
+.adm-field select,
+.adm-field textarea,
+.od-search,
+.od-select,
+.ta-search,
+.ta-select {
+    background: var(--bg-soft) !important;
+    border: 1px solid var(--card-border) !important;
+    color: var(--text) !important;
+}
+
+.adm-search:focus,
+.adm-filter:focus,
+.adm-field input:focus,
+.adm-field select:focus,
+.adm-field textarea:focus,
+.od-search:focus,
+.od-select:focus,
+.ta-search:focus,
+.ta-select:focus {
+    border-color: var(--caramel) !important;
+    box-shadow: 0 0 0 3px var(--caramel-glow) !important;
+}
+
+.adm-field label {
+    color: var(--text-soft) !important;
+}
+
+/* primary and secondary buttons */
+.adm-add,
+.adm-reservation-card-btn,
+.adm-save,
+.ta-btn-public {
+    background: var(--caramel) !important;
+    color: var(--surface) !important;
+    border: 1px solid var(--caramel) !important;
+    box-shadow: 0 4px 12px var(--caramel-glow) !important;
+}
+
+.adm-add:hover,
+.adm-reservation-card-btn:hover,
+.adm-save:hover,
+.ta-btn-public:hover {
+    background: var(--caramel-dark) !important;
+    border-color: var(--caramel-dark) !important;
+}
+
+.adm-preview-btn,
+.adm-btn-edit,
+.adm-cancel {
+    background: var(--bg-soft) !important;
+    color: var(--text) !important;
+    border: 1px solid var(--card-border) !important;
+}
+
+.adm-preview-btn:hover,
+.adm-btn-edit:hover {
+    background: var(--surface-2) !important;
+    border-color: var(--caramel) !important;
+}
+
+.adm-btn-del,
+.adm-del-confirm {
+    background: var(--error-soft) !important;
+    color: var(--error) !important;
+    border: 1px solid rgba(192, 57, 43, 0.3) !important;
+}
+
+.adm-btn-del:hover,
+.adm-del-confirm:hover {
+    background: var(--error) !important;
+    color: var(--surface) !important;
+}
+
+/* toggle switches */
+.adm-toggle-btn {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+}
+
+.tog-track {
+    background: var(--surface-2) !important;
+    border: 1px solid var(--card-border) !important;
+}
+
+.tog-knob {
+    background: var(--surface) !important;
+    top: 3px !important;
+}
+
+.tog-on .tog-track {
+    background: var(--olive) !important;
+    border-color: var(--olive) !important;
+}
+
+.tog-on .tog-lbl {
+    color: var(--olive-dark) !important;
+}
+
+.tog-off .tog-lbl {
+    color: var(--muted) !important;
+}
+
+.page-vis-locked {
+    background: var(--olive-soft) !important;
+    color: var(--olive-dark) !important;
+    border: 1px solid rgba(107, 122, 75, 0.25) !important;
+}
+
+/* modal backdrops and preview overlay */
+.adm-backdrop,
+.od-modal-backdrop {
+    background: rgba(59, 40, 30, 0.55) !important;
+}
+
+#view-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 9999 !important;
+    overflow-y: auto !important;
+    background: var(--bg) !important;
+    color: var(--text) !important;
+}
+
+.view-banner {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 10 !important;
+    background: var(--surface) !important;
+    border-bottom: 1px solid var(--card-border) !important;
+    color: var(--text) !important;
+}
+
+.view-banner-info {
+    color: var(--text) !important;
+}
+
+.view-banner-dot {
+    background: var(--olive) !important;
+}
+
+.view-close-btn {
+    background: var(--caramel) !important;
+    color: var(--surface) !important;
+    border: 1px solid var(--caramel) !important;
+}
+
+.view-close-btn:hover {
+    background: var(--caramel-dark) !important;
+}
+
+.view-cat-title {
+    color: var(--text) !important;
+    border-bottom: 1px solid var(--card-border) !important;
+}
+
+/* admin modal form and upload */
+.modal-title {
+    color: var(--text) !important;
+}
+
+.modal-sub,
+.adm-hint {
+    color: var(--muted) !important;
+}
+
+.adm-fgroup label,
+.adm-check-wrap {
+    color: var(--text-soft) !important;
+}
+
+.adm-fgroup input,
+.adm-fgroup textarea,
+.adm-fgroup select {
+    background: var(--bg-soft) !important;
+    border: 1px solid rgba(74, 51, 39, 0.22) !important;
+    color: var(--text) !important;
+}
+
+.adm-fgroup select option {
+    background: var(--surface) !important;
+    color: var(--text) !important;
+}
+
+.adm-fgroup input::placeholder,
+.adm-fgroup textarea::placeholder {
+    color: var(--muted) !important;
+}
+
+.adm-fgroup input:focus,
+.adm-fgroup textarea:focus,
+.adm-fgroup select:focus {
+    border-color: var(--caramel) !important;
+    box-shadow: 0 0 0 3px var(--caramel-glow) !important;
+}
+
+.adm-upload {
+    background: var(--bg-soft) !important;
+    border: 2px dashed rgba(198, 139, 89, 0.5) !important;
+    color: var(--text) !important;
+}
+
+.adm-upload:hover,
+.adm-upload.drag {
+    border-color: var(--caramel) !important;
+    background: var(--surface-2) !important;
+}
+
+.adm-upload-prompt,
+.adm-upload-prompt small {
+    color: var(--muted) !important;
+}
+
+.view-card {
+    background: var(--surface) !important;
+    border: 1px solid var(--card-border) !important;
+    color: var(--text) !important;
+}
+
+.view-card-name {
+    color: var(--text) !important;
+}
+
+.view-card-desc {
+    color: var(--muted) !important;
+}
+
+.view-card-price {
+    color: var(--caramel-dark) !important;
+}
+
+.adm-toast,
+.od-toast,
+.ta-toast {
+    background: var(--text) !important;
+    color: var(--surface) !important;
+}

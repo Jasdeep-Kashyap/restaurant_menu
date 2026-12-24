@@ -1,28 +1,26 @@
-# ══════════════════════════════════════════════════════════════════
-# La Maison — Apache Configuration
-# ══════════════════════════════════════════════════════════════════
+# apache config
 
 Options -Indexes
 
-# ── Custom Error Pages ─────────────────────────────────────────
-ErrorDocument 400 /errors/400.php
-ErrorDocument 403 /errors/403.php
-ErrorDocument 404 /errors/404.php
-ErrorDocument 500 /errors/500.php
+# custom error pages
+ErrorDocument 400 /img/restaurant_menu/errors/400.php
+ErrorDocument 403 /img/restaurant_menu/errors/403.php
+ErrorDocument 404 /img/restaurant_menu/errors/404.php
+ErrorDocument 500 /img/restaurant_menu/errors/500.php
 
-# ── Block .git directory access (LOW-1 fix) ────────────────────
+# block hidden dirs
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Block .git and other hidden directories
+    # block hidden files
     RewriteRule ^\.git(/.*)?$ - [F,L]
     RewriteRule ^\.env$       - [F,L]
 
-    # Redirect old static surprise page to PHP version
-    RewriteRule ^Frontend/suprise\.html$ /Frontend/suprise.php [R=301,L]
+    # redirect surprise page
+    RewriteRule ^Frontend/suprise\.html$ /img/restaurant_menu/Frontend/suprise.php [R=301,L]
 </IfModule>
 
-# Also block via FilesMatch for extra safety
+# block dotfiles
 <FilesMatch "^\.">
     <IfModule mod_authz_core.c>
         Require all denied
@@ -33,8 +31,7 @@ ErrorDocument 500 /errors/500.php
     </IfModule>
 </FilesMatch>
 
-# ── Block direct access to sensitive include files ─────────────
-# Block access to sensitive files including page settings
+# block sensitive files
 <FilesMatch "\.(env|sql|log|bak|swp|json)$">
     <IfModule mod_authz_core.c>
         Require all denied
@@ -45,33 +42,33 @@ ErrorDocument 500 /errors/500.php
     </IfModule>
 </FilesMatch>
 
-# Block access to the includes/ directory directly
+# block includes dir
 <IfModule mod_rewrite.c>
     RewriteRule ^includes/.*\.php$ - [F,L]
 </IfModule>
 
-# ── Security Headers ───────────────────────────────────────────
+# security headers
 <IfModule mod_headers.c>
-    # Prevent MIME-type sniffing
+    # prevent mime sniffing
     Header always set X-Content-Type-Options "nosniff"
 
-    # Prevent clickjacking
+    # prevent clickjacking
     Header always set X-Frame-Options "SAMEORIGIN"
 
-    # Enable XSS filter (older browsers)
+    # enable xss filter
     Header always set X-XSS-Protection "1; mode=block"
 
-    # Referrer policy
+    # referrer policy
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
 
-    # Remove server version info
+    # hide server info
     Header always unset X-Powered-By
     Header always unset Server
 </IfModule>
 
-# ── PHP Settings ───────────────────────────────────────────────
+# php settings
 <IfModule mod_php7.c>
-    # Hide PHP errors from end users (log internally instead)
+    # hide php errors
     php_flag  display_errors Off
     php_flag  log_errors On
 </IfModule>

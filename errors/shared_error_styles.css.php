@@ -1,6 +1,5 @@
 <?php
-// shared_error_styles.css.php — included by all error pages
-// Outputs raw CSS (no HTML tags)
+// shared error styles
 ?>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 

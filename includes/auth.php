@@ -1,58 +1,34 @@
 <?php
-/**
- * auth.php — Session-based authentication helper
- *
- * Roles:
- *   admin  → full access (admin.php + orders.php)
- *   viewer → read-only  (orders.php only)
- *
- * Credentials are stored as bcrypt hashes (PASSWORD_BCRYPT, cost 10).
- * To regenerate:  password_hash('your_password', PASSWORD_BCRYPT)
- *
- * Security features:
- *  - Secure session cookie flags (HttpOnly, SameSite=Strict)
- *  - CSRF token generation and verification
- *  - Brute-force lockout (5 attempts → 5-minute cooldown)
- *  - Open-redirect prevention on return URLs
- */
-
-// ── Credential store ──────────────────────────────────────────
+// session auth helper
 const AUTH_USERS = [
-    'Admin' => [
-        'hash' => '$2y$10$NcbYJK6h3A8K7yqfXnWen.lOBUS9KG8mT7/Ud5QugLG.1NmUzmNRK',
-        'role' => 'admin',
+    'Admin' =>[
+        'hash' =>'$2y$10$NcbYJK6h3A8K7yqfXnWen.lOBUS9KG8mT7/Ud5QugLG.1NmUzmNRK',
+        'role' =>'admin',
     ],
-    'viewer' => [
-        'hash' => '$2y$10$EsSB7u8FUoC9adoptFKUGOEJTda.B0geSMqp9DKKKTeYkJ0mbfsmq',
-        'role' => 'viewer',
+    'viewer' =>[
+        'hash' =>'$2y$10$EsSB7u8FUoC9adoptFKUGOEJTda.B0geSMqp9DKKKTeYkJ0mbfsmq',
+        'role' =>'viewer',
     ],
 ];
 
-// Brute-force settings
+// lockout settings
 const AUTH_MAX_ATTEMPTS = 5;
-const AUTH_LOCKOUT_SECS = 300; // 5 minutes
+const AUTH_LOCKOUT_SECS = 300;
 
-// ── Session Helpers ───────────────────────────────────────────
-
-/**
- * Configure secure cookie parameters BEFORE calling session_start().
- * Must be called once, before any output.
- */
+// set cookie params
 function auth_set_cookie_params(): void
 {
     $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
     session_set_cookie_params([
-        'lifetime' => 0,
-        'path' => '/',
-        'secure' => $secure,   // HTTPS-only when available
-        'httponly' => true,       // No JavaScript access
-        'samesite' => 'Strict',   // No cross-site sending
+        'lifetime' =>0,
+        'path' =>'/',
+        'secure' =>$secure,
+        'httponly' =>true,
+        'samesite' =>'Strict',
     ]);
 }
 
-/**
- * Start session safely (idempotent). Applies secure cookie params first.
- */
+// start session
 function auth_session_start(): void
 {
     if (session_status() === PHP_SESSION_NONE) {
@@ -61,11 +37,7 @@ function auth_session_start(): void
     }
 }
 
-// ── CSRF Helpers ──────────────────────────────────────────────
-
-/**
- * Return the current session CSRF token, generating one if absent.
- */
+// get csrf token
 function csrf_token(): string
 {
     auth_session_start();
@@ -75,16 +47,13 @@ function csrf_token(): string
     return $_SESSION['csrf_token'];
 }
 
-/**
- * Verify the CSRF token submitted in a POST request.
- * Terminates with HTTP 403 if invalid.
- */
+// verify csrf token
 function csrf_verify(): void
 {
     $submitted = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
     if (!hash_equals(csrf_token(), $submitted)) {
         http_response_code(403);
-        // Show custom error page if it exists, otherwise plain text
+        // show error page
         $error_page = __DIR__ . '/../errors/403.php';
         if (file_exists($error_page)) {
             require $error_page;
@@ -95,12 +64,7 @@ function csrf_verify(): void
     }
 }
 
-// ── Brute-Force Lockout ───────────────────────────────────────
-
-/**
- * Check if the given username is currently locked out.
- * Returns true if locked, false if allowed.
- */
+// check lockout
 function auth_is_locked(string $username): bool
 {
     auth_session_start();
@@ -114,15 +78,13 @@ function auth_is_locked(string $username): bool
         if ($elapsed < AUTH_LOCKOUT_SECS) {
             return true;
         }
-        // Lockout expired — reset
+        // reset expired lockout
         unset($_SESSION[$key]);
     }
     return false;
 }
 
-/**
- * Return remaining lockout seconds for a username (0 if not locked).
- */
+// remaining lockout time
 function auth_lockout_remaining(string $username): int
 {
     auth_session_start();
@@ -135,21 +97,19 @@ function auth_lockout_remaining(string $username): int
     return max(0, (int) $remaining);
 }
 
-/**
- * Record a failed login attempt for rate-limiting purposes.
- */
+// record failed login
 function auth_record_failure(string $username): void
 {
     auth_session_start();
     $key = 'bf_' . md5($username);
-    $data = $_SESSION[$key] ?? ['attempts' => 0, 'last_attempt' => 0];
+    $data = $_SESSION[$key] ?? ['attempts' =>0, 'last_attempt' =>0];
 
-    // Reset counter if previous lockout expired
+    // reset expired counter
     if (
         $data['attempts'] >= AUTH_MAX_ATTEMPTS &&
         (time() - $data['last_attempt']) >= AUTH_LOCKOUT_SECS
     ) {
-        $data = ['attempts' => 0, 'last_attempt' => 0];
+        $data = ['attempts' =>0, 'last_attempt' =>0];
     }
 
     $data['attempts']++;
@@ -157,21 +117,14 @@ function auth_record_failure(string $username): void
     $_SESSION[$key] = $data;
 }
 
-/**
- * Clear the failure record for a username (called on successful login).
- */
+// clear failures
 function auth_clear_failures(string $username): void
 {
     auth_session_start();
     unset($_SESSION['bf_' . md5($username)]);
 }
 
-// ── Auth Logic ────────────────────────────────────────────────
-
-/**
- * Attempt login. Returns role string on success, false on failure.
- * Enforces brute-force lockout.
- */
+// attempt login
 function auth_attempt(string $username, string $password): string|false
 {
     if (auth_is_locked($username)) {
@@ -180,7 +133,7 @@ function auth_attempt(string $username, string $password): string|false
 
     $users = AUTH_USERS;
     if (!isset($users[$username])) {
-        // Record failure against a generic bucket to prevent username enumeration
+        // prevent username enumeration
         auth_record_failure('__unknown__');
         return false;
     }
@@ -194,12 +147,7 @@ function auth_attempt(string $username, string $password): string|false
     return false;
 }
 
-/**
- * Require the user to be authenticated and have one of the allowed roles.
- * Redirects to login.php with a sanitised return URL on failure.
- *
- * @param string[] $allowed_roles  e.g. ['admin'] or ['admin','viewer']
- */
+// require auth role
 function auth_require(array $allowed_roles = ['admin', 'viewer']): void
 {
     auth_session_start();
@@ -207,10 +155,10 @@ function auth_require(array $allowed_roles = ['admin', 'viewer']): void
     $logged_in = !empty($_SESSION['auth_user']) && !empty($_SESSION['auth_role']);
 
     if (!$logged_in || !in_array($_SESSION['auth_role'], $allowed_roles, true)) {
-        // Build a safe same-origin return URL (fix MED-3: reject //evil.com pattern)
+        // safe return url
         $raw = $_SERVER['REQUEST_URI'] ?? '';
         $parsed = parse_url($raw);
-        // Only allow relative paths — reject anything with a host component
+        // relative paths only
         $safe_return = (isset($parsed['path']) && !isset($parsed['host']))
             ? urlencode($raw)
             : '';
@@ -220,27 +168,21 @@ function auth_require(array $allowed_roles = ['admin', 'viewer']): void
     }
 }
 
-/**
- * Return the currently authenticated user's role, or null if not logged in.
- */
+// current user role
 function auth_role(): ?string
 {
     auth_session_start();
     return $_SESSION['auth_role'] ?? null;
 }
 
-/**
- * Return the currently authenticated username, or null if not logged in.
- */
+// current username
 function auth_user(): ?string
 {
     auth_session_start();
     return $_SESSION['auth_user'] ?? null;
 }
 
-/**
- * Destroy the session and redirect to login.
- */
+// destroy session
 function auth_logout(): void
 {
     auth_session_start();

@@ -1,24 +1,25 @@
+<?php if (http_response_code() === 200) http_response_code(400); ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>400 Bad Request — Restaurant Management System</title>
+    <title>400 Bad Request — La Maison</title>
     <meta name="robots" content="noindex, nofollow">
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Petit+Formal+Script&display=swap" rel="stylesheet">
     <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-    --gold:       #e8a93c;
-    --gold-light: #f0bf66;
-    --gold-dim:   rgba(232,169,60,.18);
-    --bg:         #0d0e12;
-    --card:       #1a1d26;
-    --border:     rgba(255,255,255,.07);
-    --text:       #e2e6f0;
-    --muted:      #6b7280;
+    --gold:       #c68b59;
+    --gold-light: #a86e3e;
+    --gold-dim:   rgba(198,139,89,.22);
+    --bg:         #f6ead4;
+    --card:       #fffdf8;
+    --border:     rgba(74,51,39,.14);
+    --text:       #3b281e;
+    --muted:      #7c6252;
     --radius:     20px;
 }
 
@@ -153,17 +154,17 @@ h1 {
 
 .btn-primary {
     background: linear-gradient(135deg, var(--gold), var(--gold-light));
-    color: #0d0e12;
-    box-shadow: 0 4px 20px rgba(232,169,60,.3);
+    color: #fffdf8;
+    box-shadow: 0 4px 20px rgba(198,139,89,.3);
 }
-.btn-primary:hover { box-shadow: 0 8px 30px rgba(232,169,60,.45); }
+.btn-primary:hover { box-shadow: 0 8px 30px rgba(198,139,89,.45); }
 
 .btn-outline {
-    background: rgba(255,255,255,.04);
+    background: #faf3e6;
     color: var(--text);
     border: 1px solid var(--border);
 }
-.btn-outline:hover { background: rgba(255,255,255,.08); border-color: rgba(232,169,60,.3); }
+.btn-outline:hover { background: #efe0c6; border-color: var(--gold); }
 
 /* Divider */
 .error-divider {
@@ -187,7 +188,6 @@ h1 {
 
 <div class="error-wrap">
     <div class="error-card">
-        <div class="error-icon">⚠️</div>
         <div class="error-code">400</div>
         <h1>Bad Request</h1>
         <p class="error-desc">Your browser sent a request that this server couldn't understand. This may be due to an invalid or malformed request.</p>
@@ -195,7 +195,7 @@ h1 {
             <a href="javascript:history.back()" class="btn btn-primary">← Go Back</a>
             <a href="/img/restaurant_menu/index.html" class="btn btn-outline">Home</a>
         </div>
-        <div class="error-footer">Restaurant Management System · Error 400</div>
+        <div class="error-footer">La Maison · Error 400</div>
     </div>
 </div>
 </body>

@@ -1,9 +1,7 @@
 <?php
-/**
- * admin.php — Menu Item Management Panel
- */
+// admin panel
 require_once '../includes/auth.php';
-auth_require(['admin']); // Admin-only page
+auth_require(['admin']);
 
 $page_title = 'Admin Panel — Restaurant Management System';
 $page_desc = 'Manage your restaurant menu items.';
@@ -11,6 +9,13 @@ $page_desc = 'Manage your restaurant menu items.';
 require_once '../includes/db.php';
 
 $items = $pdo->query("SELECT * FROM menu_items ORDER BY sort_order ASC, created_at ASC")->fetchAll();
+foreach ($items as &$it) {
+    if ($it['image_path'] === '../Image_Content/lemonade.jfif')
+        $it['image_path'] = '../Image_Content/Lemonade-Recipe-10.jpg';
+    if ($it['image_path'] === '../Image_Content/matcha.jfif')
+        $it['image_path'] = '../Image_Content/latte.jpg';
+}
+unset($it);
 $total_items = count($items);
 $visible_items = count(array_filter($items, fn($i) => $i['is_visible']));
 $hidden_items = $total_items - $visible_items;
@@ -21,7 +26,7 @@ $status = $_GET['status'] ?? '';
 $message = htmlspecialchars($_GET['msg'] ?? '', ENT_QUOTES, 'UTF-8');
 $filter_cat = $_GET['filter'] ?? 'all';
 
-// Load page visibility settings
+// page visibility settings
 $page_settings_file = __DIR__ . '/../includes/page_settings.json';
 $page_settings = file_exists($page_settings_file)
     ? (json_decode(file_get_contents($page_settings_file), true) ?? [])
@@ -37,15 +42,13 @@ $page_settings = file_exists($page_settings_file)
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Indie+Flower&family=Outfit:wght@300;400;500;600;700&family=Petit+Formal+Script&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/style.css?v=<?= @filemtime(__DIR__ . '/../css/style.css') ?>">
     <style>
-        /* ════════════════════════════════════════════
-       ADMIN PAGE — SCOPED STYLES (no conflicts)
-       ════════════════════════════════════════════ */
+        /* admin styles */
 
-        /* Override global table styles inside .adm-table-wrap only */
+        /* table override */
         .adm-table-wrap table {
             width: 100%;
             border-collapse: collapse;
@@ -84,14 +87,14 @@ $page_settings = file_exists($page_settings_file)
             vertical-align: middle;
         }
 
-        /* ── Page wrap ── */
+        /* page wrap */
         .adm-page {
             max-width: 1280px;
             margin: 0 auto;
-            padding: 0 24px 80px;
+            padding: 24px 24px 80px;
         }
 
-        /* ── Stats grid ── */
+        /* stats grid */
         .adm-stats {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
@@ -155,7 +158,7 @@ $page_settings = file_exists($page_settings_file)
             letter-spacing: 0.3px;
         }
 
-        /* ── Table Reservations Shortcut Card ── */
+        /* reservations shortcut */
         .adm-reservation-card {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.07);
@@ -210,7 +213,7 @@ $page_settings = file_exists($page_settings_file)
             transform: translateY(-1px);
         }
 
-        /* ── Toolbar ── */
+        /* toolbar */
         .adm-toolbar {
             display: flex;
             justify-content: space-between;
@@ -253,7 +256,7 @@ $page_settings = file_exists($page_settings_file)
             transform: translateY(-1px);
         }
 
-        /* ── Preview button ── */
+        /* preview button */
         .adm-preview-btn {
             background: rgba(232, 169, 60, 0.1);
             color: #e8a93c;
@@ -277,7 +280,7 @@ $page_settings = file_exists($page_settings_file)
             transform: translateY(-1px);
         }
 
-        /* ── Table wrap ── */
+        /* table wrap */
         .adm-table-wrap {
             background: rgba(255, 255, 255, 0.03);
             border: 1px solid rgba(255, 255, 255, 0.07);
@@ -286,7 +289,7 @@ $page_settings = file_exists($page_settings_file)
             overflow-x: auto;
         }
 
-        /* ── Thumbnail ── */
+        /* thumbnail */
         .adm-thumb {
             width: 54px;
             height: 54px;
@@ -303,7 +306,7 @@ $page_settings = file_exists($page_settings_file)
             display: block;
         }
 
-        /* ── Name cell ── */
+        /* name cell */
         .adm-nc strong {
             display: block;
             color: #f0f1f3;
@@ -316,7 +319,7 @@ $page_settings = file_exists($page_settings_file)
             font-family: monospace;
         }
 
-        /* ── Category pill ── */
+        /* category pill */
         .adm-cat {
             display: inline-block;
             background: rgba(232, 169, 60, 0.08);
@@ -328,7 +331,7 @@ $page_settings = file_exists($page_settings_file)
             font-weight: 600;
         }
 
-        /* ── Veg/Non-Veg pill ── */
+        /* dietary pill */
         .adm-pill {
             display: inline-flex;
             align-items: center;
@@ -351,14 +354,14 @@ $page_settings = file_exists($page_settings_file)
             color: #ff4757;
         }
 
-        /* ── Price ── */
+        /* price */
         .adm-price {
             color: #e8a93c !important;
             font-weight: 700;
             white-space: nowrap;
         }
 
-        /* ── Hidden row dimming ── */
+        /* hidden row */
         .row-hidden {
             opacity: 0.45;
         }
@@ -367,7 +370,7 @@ $page_settings = file_exists($page_settings_file)
             opacity: 0.8;
         }
 
-        /* ── Toggle switch ── */
+        /* toggle switch */
         .adm-toggle-btn {
             display: inline-flex;
             align-items: center;
@@ -379,7 +382,7 @@ $page_settings = file_exists($page_settings_file)
             font-size: 0.8rem;
             font-weight: 600;
             padding: 4px 0;
-            transition: opacity 0.2s;
+            transition: opacity 0.8s;
             vertical-align: middle;
         }
 
@@ -442,7 +445,7 @@ $page_settings = file_exists($page_settings_file)
             color: #ff4757;
         }
 
-        /* ── Action buttons cell ── */
+        /* action buttons */
         .adm-actions-cell {
             white-space: nowrap;
         }
@@ -487,9 +490,7 @@ $page_settings = file_exists($page_settings_file)
             border-color: #ff4757;
         }
 
-        /* ════════════════════════════════════════════
-       PAGE VISIBILITY SECTION
-       ════════════════════════════════════════════ */
+        /* page visibility */
         .adm-section-card {
             background: rgba(255, 255, 255, 0.025);
             border: 1px solid rgba(255, 255, 255, 0.07);
@@ -559,7 +560,7 @@ $page_settings = file_exists($page_settings_file)
             display: block;
         }
 
-        /* Page visibility grid */
+        /* visibility grid */
         .page-vis-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -622,9 +623,7 @@ $page_settings = file_exists($page_settings_file)
             flex-shrink: 0;
         }
 
-        /* ════════════════════════════════════════════
-       CREDENTIALS PANEL
-       ════════════════════════════════════════════ */
+        /* credentials panel */
         .cred-steps {
             counter-reset: steps;
             display: flex;
@@ -692,7 +691,7 @@ $page_settings = file_exists($page_settings_file)
             font-family: monospace;
         }
 
-        /* Hash generator */
+        /* hash generator */
         .hash-gen {
             margin-top: 22px;
             padding: 20px;
@@ -798,9 +797,7 @@ $page_settings = file_exists($page_settings_file)
             background: rgba(46, 213, 115, 0.18);
         }
 
-        /* ════════════════════════════════════════════
-       VIEW MODE OVERLAY
-       ════════════════════════════════════════════ */
+        /* view overlay */
         #view-overlay {
             display: none;
             position: fixed;
@@ -987,9 +984,7 @@ $page_settings = file_exists($page_settings_file)
             margin-bottom: 12px;
         }
 
-        /* ════════════════════════════════════════════
-       MODALS
-       ════════════════════════════════════════════ */
+        /* modals */
         .adm-backdrop {
             display: none;
             position: fixed;
@@ -1083,7 +1078,7 @@ $page_settings = file_exists($page_settings_file)
             margin-bottom: 28px;
         }
 
-        /* ── Form inside modal ── */
+        /* modal form */
         .adm-form {
             display: flex;
             flex-direction: column;
@@ -1173,7 +1168,7 @@ $page_settings = file_exists($page_settings_file)
             cursor: not-allowed;
         }
 
-        /* ── Checkbox ── */
+        /* checkbox */
         .adm-check-wrap {
             display: flex;
             align-items: center;
@@ -1205,7 +1200,7 @@ $page_settings = file_exists($page_settings_file)
         }
 
         .adm-check-wrap input:checked+.adm-check-box::after {
-            content: '✓';
+            content: '';
             position: absolute;
             top: 50%;
             left: 50%;
@@ -1215,7 +1210,7 @@ $page_settings = file_exists($page_settings_file)
             font-weight: 800;
         }
 
-        /* ── Upload area ── */
+        /* upload area */
         .adm-upload {
             position: relative;
             border: 2px dashed rgba(255, 255, 255, 0.1);
@@ -1320,7 +1315,7 @@ $page_settings = file_exists($page_settings_file)
             color: rgba(122, 128, 144, 0.55);
         }
 
-        /* ── Modal actions row ── */
+        /* modal actions */
         .adm-mactions {
             display: flex;
             gap: 12px;
@@ -1386,7 +1381,7 @@ $page_settings = file_exists($page_settings_file)
             transform: translateY(-1px);
         }
 
-        /* ── Toast ── */
+        /* toast */
         .adm-toast-wrap {
             position: fixed;
             top: 88px;
@@ -1444,7 +1439,7 @@ $page_settings = file_exists($page_settings_file)
             }
         }
 
-        /* ── Table section header ── */
+        /* section header */
         .adm-table-hdr {
             display: flex;
             align-items: center;
@@ -1462,7 +1457,7 @@ $page_settings = file_exists($page_settings_file)
             gap: 8px;
         }
 
-        /* ── Empty state ── */
+        /* empty state */
         .adm-empty {
             text-align: center;
             padding: 60px 20px;
@@ -1475,87 +1470,101 @@ $page_settings = file_exists($page_settings_file)
             margin-bottom: 14px;
         }
     </style>
+    <link rel="stylesheet" href="../css/admin.css?v=<?= @filemtime(__DIR__ . '/../css/admin.css') ?>">
 </head>
 
 <body>
 
-    <!-- ── Nav (re-use existing nav styles) ──────────────────────── -->
+    <!-- navigation -->
     <nav class="main-nav">
         <div class="nav-inner">
             <a href="../index.html" class="nav-logo">
-                <img src="../Image_Content/image.svg" alt="Restaurant Management System Logo" class="logo-icon">
-                <span class="logo-text">Restaurant Management System</span>
+                <svg class="logo-icon" viewBox="0 0 64 64" width="32" height="32" fill="none" aria-hidden="true">
+                    <defs>
+                        <mask id="lm-nav-mask">
+                            <rect width="64" height="64" fill="white" />
+                            <path
+                                d="M21 17V29C21 31.8 22.8 33.8 24.5 34.2V48H27.5V34.2C29.2 33.8 31 31.8 31 29V17H28.8V26.5H27.1V17H24.9V26.5H23.2V17H21Z"
+                                fill="black" />
+                            <path
+                                d="M40.5 17C37.2 17 35 20.6 35 25C35 28.6 36.8 31.5 39 32.3V48H42V32.3C44.2 31.5 46 28.6 46 25C46 20.6 43.8 17 40.5 17Z"
+                                fill="black" />
+                        </mask>
+                    </defs>
+                    <circle cx="32" cy="32" r="28" fill="currentColor" mask="url(#lm-nav-mask)" />
+                </svg>
+                <span class="logo-text">La Maison</span>
             </a>
             <ul class="nav-links">
                 <li><a href="../index.html">Home</a></li>
-                <li><a href="menu.php">Menu</a></li>
                 <li><a href="orders.php">Orders</a></li>
-                <li><a href="admin.php" class="active">Admin</a></li>
+                <li><a href="admin.php" class="active">Menu Manager</a></li>
+                <li><a href="table_admin.php">Table Floor</a></li>
             </ul>
             <div style="display:flex;align-items:center;gap:12px;">
                 <span
                     style="font-size:.78rem;color:#e8a93c;font-weight:600;background:rgba(232,169,60,.1);border:1px solid rgba(232,169,60,.25);padding:5px 12px;border-radius:20px;"
                     title="Logged in as <?= htmlspecialchars(auth_user()) ?>">
-                    👤 <?= htmlspecialchars(auth_user()) ?>
+                    <?= htmlspecialchars(auth_user()) ?>
                 </span>
                 <a href="logout.php"
                     style="font-size:.78rem;color:#ff6b7a;font-weight:600;background:rgba(255,71,87,.08);border:1px solid rgba(255,71,87,.2);padding:5px 12px;border-radius:20px;text-decoration:none;transition:.2s;"
                     onmouseover="this.style.background='rgba(255,71,87,.18)'"
                     onmouseout="this.style.background='rgba(255,71,87,.08)'">
-                    🚪 Logout
+                    Logout
                 </a>
             </div>
         </div>
     </nav>
 
-    <!-- ── Toast ──────────────────────────────────────────────────── -->
+    <!-- toast -->
     <?php if ($status): ?>
         <div class="adm-toast-wrap">
             <div class="adm-toast <?= $status === 'success' ? 'ok' : 'err' ?>">
-                <span><?= $status === 'success' ? '✅' : '⚠️' ?></span>
+                <span><?= $status === 'success' ? '' : '' ?></span>
                 <span><?= $message ?></span>
             </div>
         </div>
     <?php endif; ?>
 
-    <!-- ── Hero ───────────────────────────────────────────────────── -->
+    <!-- hero -->
     <header class="hero page-hero">
         <div class="hero-content">
-            <div class="hero-tag">🔧 Management</div>
+            <div class="hero-tag">Management</div>
             <h1>Admin Panel</h1>
             <p class="hero-subtitle">Manage your entire menu — add, edit, hide, and organise dishes</p>
-            <div class="divider"><span>✦</span></div>
+            <div class="divider"><span></span></div>
         </div>
     </header>
 
-    <!-- ── Main content ───────────────────────────────────────────── -->
+    <!-- main content -->
     <div class="adm-page">
 
         <!-- Stats -->
         <div class="adm-stats">
             <div class="adm-stat">
-                <div class="adm-stat-ico">🍽️</div>
+                <div class="adm-stat-ico"></div>
                 <div>
                     <div class="adm-stat-val"><?= $total_items ?></div>
                     <div class="adm-stat-lbl">Total Items</div>
                 </div>
             </div>
             <div class="adm-stat">
-                <div class="adm-stat-ico">👁️</div>
+                <div class="adm-stat-ico"></div>
                 <div>
                     <div class="adm-stat-val"><?= $visible_items ?></div>
                     <div class="adm-stat-lbl">Visible</div>
                 </div>
             </div>
             <div class="adm-stat">
-                <div class="adm-stat-ico">🙈</div>
+                <div class="adm-stat-ico"></div>
                 <div>
                     <div class="adm-stat-val"><?= $hidden_items ?></div>
                     <div class="adm-stat-lbl">Hidden</div>
                 </div>
             </div>
             <div class="adm-stat">
-                <div class="adm-stat-ico">📂</div>
+                <div class="adm-stat-ico"></div>
                 <div>
                     <div class="adm-stat-val"><?= $cat_count ?></div>
                     <div class="adm-stat-lbl">Categories</div>
@@ -1563,10 +1572,10 @@ $page_settings = file_exists($page_settings_file)
             </div>
         </div>
 
-        <!-- Table Reservations shortcut card -->
+        <!-- reservations shortcut -->
         <div class="adm-reservation-card">
             <div class="adm-reservation-card-left">
-                <div class="adm-stat-ico">🪑</div>
+                <div class="adm-stat-ico"></div>
                 <div>
                     <div class="adm-reservation-card-title">Table Reservations</div>
                     <div class="adm-stat-lbl">Manage floor plan status in real time</div>
@@ -1581,7 +1590,7 @@ $page_settings = file_exists($page_settings_file)
         <div class="adm-toolbar">
             <a href="menu.php" class="back-link">← Back to Menu</a>
             <div class="adm-toolbar-r">
-                <button class="adm-preview-btn" onclick="openPreview()">👁️ Preview as Customer</button>
+                <button class="adm-preview-btn" onclick="openPreview()">Preview as Customer</button>
                 <div class="adm-filters">
                     <a href="admin.php?filter=all" class="cat-btn <?= $filter_cat === 'all' ? 'active' : '' ?>">All</a>
                     <?php foreach ($categories as $cat): ?>
@@ -1595,13 +1604,13 @@ $page_settings = file_exists($page_settings_file)
             </div>
         </div>
 
-        <!-- Menu Items Table -->
+        <!-- menu table -->
         <div class="adm-table-hdr">
-            <div class="adm-table-hdr-title">🍽️ Menu Items</div>
+            <div class="adm-table-hdr-title">Menu Items</div>
         </div>
         <div class="adm-table-wrap">
             <?php if ($total_items === 0): ?>
-                <div class="adm-empty"><span>🍽️</span>
+                <div class="adm-empty"><span></span>
                     <p>No items yet. Click "Add New Item" to begin.</p>
                 </div>
             <?php else: ?>
@@ -1640,9 +1649,9 @@ $page_settings = file_exists($page_settings_file)
                                 <td><span class="adm-cat"><?= htmlspecialchars($item['category']) ?></span></td>
                                 <td class="adm-price">₹<?= number_format($item['price'], 2) ?></td>
                                 <td>
-                                    <span class="adm-pill <?= $item['badge'] === 'Veg' ? 'pill-veg' : 'pill-nonveg' ?>">
-                                        <?= $item['badge'] === 'Veg' ? '🟢' : '🔴' ?>         <?= htmlspecialchars($item['badge']) ?>
-                                    </span>
+                                    <span class="diet-mark <?= $item['badge'] === 'Veg' ? 'is-veg' : 'is-nonveg' ?>"
+                                        title="<?= htmlspecialchars($item['badge']) ?>"
+                                        aria-label="<?= htmlspecialchars($item['badge']) ?>"><span></span></span>
                                 </td>
                                 <td style="color:#7a8090;font-family:monospace"><?= intval($item['sort_order']) ?></td>
                                 <td>
@@ -1655,11 +1664,11 @@ $page_settings = file_exists($page_settings_file)
                                 <td class="adm-actions-cell">
                                     <button class="adm-btn adm-btn-edit"
                                         onclick='openEdit(<?= json_encode($item, JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'>
-                                        ✏️ Edit
+                                        Edit
                                     </button>
                                     <button class="adm-btn adm-btn-del"
                                         onclick="openDel('<?= htmlspecialchars($item['id'], ENT_QUOTES) ?>','<?= htmlspecialchars($item['name'], ENT_QUOTES) ?>')">
-                                        🗑️ Delete
+                                        Delete
                                     </button>
                                 </td>
                             </tr>
@@ -1669,11 +1678,11 @@ $page_settings = file_exists($page_settings_file)
             <?php endif; ?>
         </div>
 
-        <!-- PAGE VISIBILITY -->
+        <!-- page visibility -->
         <div class="adm-section-card" id="page-vis-card" style="margin-top: 32px;">
             <div class="adm-section-hdr" onclick="toggleSection('page-vis-card')">
                 <div class="adm-section-hdr-left">
-                    <div class="adm-section-ico">🌐</div>
+                    <div class="adm-section-ico"></div>
                     <div>
                         <div class="adm-section-title">Page Visibility</div>
                         <div class="adm-section-sub">Show or hide site pages from visitors</div>
@@ -1685,25 +1694,14 @@ $page_settings = file_exists($page_settings_file)
                 <div class="page-vis-grid">
                     <div class="page-vis-item">
                         <div class="page-vis-info">
-                            <div class="page-vis-name">🍽️ Menu</div>
+                            <div class="page-vis-name">Menu</div>
                             <div class="page-vis-url">Backend/menu.php</div>
                         </div>
                         <span class="page-vis-locked">Always On</span>
                     </div>
                     <div class="page-vis-item">
                         <div class="page-vis-info">
-                            <div class="page-vis-name">📖 About</div>
-                            <div class="page-vis-url">Frontend/about.php</div>
-                        </div>
-                        <button class="adm-toggle-btn <?= ($page_settings['about'] ?? true) ? 'tog-on' : 'tog-off' ?>"
-                            data-page="about" onclick="togglePage(this)">
-                            <span class="tog-track"><span class="tog-knob"></span></span>
-                            <span class="tog-lbl"><?= ($page_settings['about'] ?? true) ? 'Visible' : 'Hidden' ?></span>
-                        </button>
-                    </div>
-                    <div class="page-vis-item">
-                        <div class="page-vis-info">
-                            <div class="page-vis-name">✉️ Contact</div>
+                            <div class="page-vis-name">Contact</div>
                             <div class="page-vis-url">Frontend/contact.php</div>
                         </div>
                         <button class="adm-toggle-btn <?= ($page_settings['contact'] ?? true) ? 'tog-on' : 'tog-off' ?>"
@@ -1715,7 +1713,7 @@ $page_settings = file_exists($page_settings_file)
                     </div>
                     <div class="page-vis-item">
                         <div class="page-vis-info">
-                            <div class="page-vis-name">🎉 Surprise</div>
+                            <div class="page-vis-name">Surprise</div>
                             <div class="page-vis-url">Frontend/suprise.php</div>
                         </div>
                         <button
@@ -1730,11 +1728,11 @@ $page_settings = file_exists($page_settings_file)
             </div>
         </div>
 
-        <!-- CREDENTIALS & SECURITY -->
+        <!-- credentials security -->
         <div class="adm-section-card" id="cred-card">
             <div class="adm-section-hdr" onclick="toggleSection('cred-card')">
                 <div class="adm-section-hdr-left">
-                    <div class="adm-section-ico">🔐</div>
+                    <div class="adm-section-ico"></div>
                     <div>
                         <div class="adm-section-title">Credentials &amp; Security</div>
                         <div class="adm-section-sub">How to change username or password</div>
@@ -1747,19 +1745,19 @@ $page_settings = file_exists($page_settings_file)
                     <div class="cred-step">
                         <div class="cred-step-num"></div>
                         <div class="cred-step-body">
-                            <p>Open <span class="cred-file">includes/auth.php</span> in a text editor or your hosting
+                            <p>Open <span class="cred-file">includes/auth.php</span>in a text editor or your hosting
                                 file manager.</p>
                         </div>
                     </div>
                     <div class="cred-step">
                         <div class="cred-step-num"></div>
                         <div class="cred-step-body">
-                            <p>Find the <code>AUTH_USERS</code> constant near the top. It looks like:</p>
+                            <p>Find the <code>AUTH_USERS</code>constant near the top. It looks like:</p>
                             <pre
-                                style="margin-top:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:8px;padding:12px 14px;font-size:0.78rem;color:#b0b8cc;overflow-x:auto;"><span style="color:#e8a93c">const</span> AUTH_USERS = [
-    <span style="color:#2ed573">'Dunes_canteen'</span> =&gt; [  <span style="color:#7a8090">// &larr; username (array key)</span>
-        <span style="color:#818cf8">'hash'</span> =&gt; <span style="color:#2ed573">'$2y$10$...'</span>,  <span style="color:#7a8090">// &larr; bcrypt hash</span>
-        <span style="color:#818cf8">'role'</span> =&gt; <span style="color:#2ed573">'admin'</span>,
+                                style="margin-top:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:8px;padding:12px 14px;font-size:0.78rem;color:#b0b8cc;overflow-x:auto;"><span style="color:#e8a93c">const</span>AUTH_USERS = [
+    <span style="color:#2ed573">'Dunes_canteen'</span>=&gt; [  <span style="color:#7a8090">// &larr; username (array key)</span>
+        <span style="color:#818cf8">'hash'</span>=&gt; <span style="color:#2ed573">'$2y$10$...'</span>,  <span style="color:#7a8090">// &larr; bcrypt hash</span>
+        <span style="color:#818cf8">'role'</span>=&gt; <span style="color:#2ed573">'admin'</span>,
     ],
 ];</pre>
                         </div>
@@ -1767,8 +1765,8 @@ $page_settings = file_exists($page_settings_file)
                     <div class="cred-step">
                         <div class="cred-step-num"></div>
                         <div class="cred-step-body">
-                            <p><strong style="color:#f0f1f3">Change username:</strong> Replace
-                                <code>'Dunes_canteen'</code> (the array key) with your new username. It is
+                            <p><strong style="color:#f0f1f3">Change username:</strong>Replace
+                                <code>'Dunes_canteen'</code>(the array key) with your new username. It is
                                 case-sensitive.
                             </p>
                         </div>
@@ -1776,14 +1774,14 @@ $page_settings = file_exists($page_settings_file)
                     <div class="cred-step">
                         <div class="cred-step-num"></div>
                         <div class="cred-step-body">
-                            <p><strong style="color:#f0f1f3">Change password:</strong> Use the hash generator below to
-                                create a new bcrypt hash, then paste it as the <code>'hash'</code> value.</p>
+                            <p><strong style="color:#f0f1f3">Change password:</strong>Use the hash generator below to
+                                create a new bcrypt hash, then paste it as the <code>'hash'</code>value.</p>
                         </div>
                     </div>
                     <div class="cred-step">
                         <div class="cred-step-num"></div>
                         <div class="cred-step-body">
-                            <p>Save <span class="cred-file">auth.php</span> and re-upload it. Your new credentials are
+                            <p>Save <span class="cred-file">auth.php</span>and re-upload it. Your new credentials are
                                 immediately active. <strong style="color:#e8a93c">Never expose auth.php
                                     publicly.</strong></p>
                         </div>
@@ -1806,9 +1804,7 @@ $page_settings = file_exists($page_settings_file)
         </div>
     </div>
 
-    <!-- ════════════════════════════════════════════
-     VIEW MODE OVERLAY
-     ════════════════════════════════════════════ -->
+    <!-- view overlay -->
     <div id="view-overlay">
         <div class="view-banner">
             <div class="view-banner-info">
@@ -1851,13 +1847,11 @@ $page_settings = file_exists($page_settings_file)
         </div>
     </div>
 
-    <!-- ════════════════════════════════════════════
-     MODAL — Add / Edit Item
-     ════════════════════════════════════════════ -->
+    <!-- edit modal -->
     <div class="adm-backdrop" id="modal-edit">
         <div class="adm-modal-box">
             <button class="adm-modal-close" onclick="closeEdit()" title="Close">&times;</button>
-            <span class="modal-ico" id="me-icon">🍽️</span>
+            <span class="modal-ico" id="me-icon"></span>
             <div class="modal-title" id="me-title">Add New Item</div>
             <div class="modal-sub" id="me-sub">Fill in the details below</div>
 
@@ -1879,10 +1873,10 @@ $page_settings = file_exists($page_settings_file)
                         <label for="f-cat">Category *</label>
                         <select id="f-cat" name="item_category" required>
                             <option value="">Select…</option>
-                            <option value="Starters">🥗 Starters</option>
-                            <option value="Mains">🍖 Mains</option>
-                            <option value="Desserts">🍮 Desserts</option>
-                            <option value="Drinks">🥤 Drinks</option>
+                            <option value="Starters">Starters</option>
+                            <option value="Mains">Mains</option>
+                            <option value="Desserts">Desserts</option>
+                            <option value="Drinks">Drinks</option>
                         </select>
                     </div>
                 </div>
@@ -1912,8 +1906,8 @@ $page_settings = file_exists($page_settings_file)
                     <div class="adm-fgroup">
                         <label for="f-badge">Type</label>
                         <select id="f-badge" name="item_badge">
-                            <option value="Veg">🟢 Veg</option>
-                            <option value="Non-Veg">🔴 Non-Veg</option>
+                            <option value="Veg">Veg</option>
+                            <option value="Non-Veg">Non-Veg</option>
                         </select>
                     </div>
                 </div>
@@ -1940,13 +1934,13 @@ $page_settings = file_exists($page_settings_file)
                     <label for="f-img">Dish Image</label>
                     <div class="adm-upload" id="upload-zone">
                         <div class="adm-upload-prompt" id="upload-prompt">
-                            <span class="ico">📷</span>
+                            <span class="ico"></span>
                             <span>Click to upload or drag & drop</span>
                             <small>JPG, PNG, WebP, GIF, SVG — Max 5 MB</small>
                         </div>
                         <div class="adm-upload-preview" id="upload-preview">
                             <img id="preview-img" src="" alt="Preview">
-                            <button type="button" class="rm" onclick="clearPreview()">✕</button>
+                            <button type="button" class="rm" onclick="clearPreview()"></button>
                         </div>
                         <input type="file" id="f-img" name="item_image" accept="image/*" onchange="previewImg(this)">
                     </div>
@@ -1965,12 +1959,10 @@ $page_settings = file_exists($page_settings_file)
         </div>
     </div>
 
-    <!-- ════════════════════════════════════════════
-     MODAL — Confirm Delete
-     ════════════════════════════════════════════ -->
+    <!-- delete modal -->
     <div class="adm-backdrop" id="modal-del">
         <div class="adm-modal-box adm-modal-sm">
-            <span class="modal-ico">🗑️</span>
+            <span class="modal-ico"></span>
             <div class="modal-title">Delete Item?</div>
             <p id="del-desc" style="color:#7a8090;margin-bottom:24px;font-size:0.92rem;line-height:1.6">
                 This action cannot be undone.
@@ -1981,16 +1973,16 @@ $page_settings = file_exists($page_settings_file)
                 <input type="hidden" name="item_id" id="del-id" value="">
                 <div class="adm-mactions" style="justify-content:center">
                     <button type="button" class="adm-cancel" onclick="closeDel()">Cancel</button>
-                    <button type="submit" class="adm-del-confirm">🗑️ Delete Permanently</button>
+                    <button type="submit" class="adm-del-confirm">Delete Permanently</button>
                 </div>
             </form>
         </div>
     </div>
 
     <script>
-        /* ── Open / close helpers ─────────────────────────────────── */
+        /* modal helpers */
         function openAdd() {
-            document.getElementById('me-icon').textContent = '🍽️';
+            document.getElementById('me-icon').textContent = '';
             document.getElementById('me-title').textContent = 'Add New Item';
             document.getElementById('me-sub').textContent = 'Fill in the details below';
             document.getElementById('f-action').value = 'add_item';
@@ -2009,11 +2001,11 @@ $page_settings = file_exists($page_settings_file)
         }
 
         function openEdit(item) {
-            document.getElementById('me-icon').textContent = '✏️';
+            document.getElementById('me-icon').textContent = '';
             document.getElementById('me-title').textContent = 'Edit Item';
             document.getElementById('me-sub').textContent = 'Modify the details below';
             document.getElementById('f-action').value = 'update_item';
-            document.getElementById('save-btn').textContent = '💾 Save Changes';
+            document.getElementById('save-btn').textContent = ' Save Changes';
 
             document.getElementById('f-id').value = item.id;
             document.getElementById('f-id').setAttribute('readonly', true);
@@ -2057,7 +2049,7 @@ $page_settings = file_exists($page_settings_file)
             document.body.style.overflow = '';
         }
 
-        /* ── Close on backdrop click ─────────────────────────────── */
+        /* backdrop close */
         document.querySelectorAll('.adm-backdrop').forEach(bd => {
             bd.addEventListener('click', e => {
                 if (e.target === bd) {
@@ -2067,7 +2059,7 @@ $page_settings = file_exists($page_settings_file)
             });
         });
 
-        /* ── Close on Escape ─────────────────────────────────────── */
+        /* escape close */
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape') {
                 document.querySelectorAll('.adm-backdrop.open').forEach(bd => {
@@ -2077,7 +2069,7 @@ $page_settings = file_exists($page_settings_file)
             }
         });
 
-        /* ── Image preview ───────────────────────────────────────── */
+        /* image preview */
         function previewImg(input) {
             if (!input.files || !input.files[0]) return;
             const reader = new FileReader();
@@ -2096,7 +2088,7 @@ $page_settings = file_exists($page_settings_file)
             document.getElementById('f-img').value = '';
         }
 
-        /* ── Drag & drop ─────────────────────────────────────────── */
+        /* drag and drop */
         const zone = document.getElementById('upload-zone');
         if (zone) {
             zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
@@ -2112,7 +2104,7 @@ $page_settings = file_exists($page_settings_file)
             });
         }
 
-        /* ── AJAX visibility toggle (no page reload) ──────────────── */
+        /* ajax visibility toggle */
         function toggleVis(btn) {
             const id = btn.dataset.id;
             const row = btn.closest('tr');
@@ -2155,7 +2147,7 @@ $page_settings = file_exists($page_settings_file)
                 .finally(() => { btn.disabled = false; });
         }
 
-        /* update the stat-card counters */
+        /* update counters */
         function updateStat(which, delta) {
             const cards = document.querySelectorAll('.adm-stat');
             cards.forEach(c => {
@@ -2167,7 +2159,7 @@ $page_settings = file_exists($page_settings_file)
             });
         }
 
-        /* lightweight toast – no page reload needed */
+        /* show toast */
         function showToast(msg, ok) {
             const wrap = document.createElement('div');
             wrap.style.cssText = 'position:fixed;top:88px;right:24px;z-index:3000';
@@ -2179,19 +2171,19 @@ $page_settings = file_exists($page_settings_file)
         background:${ok ? 'rgba(46,213,115,0.12)' : 'rgba(255,71,87,0.12)'};
         border:1px solid ${ok ? 'rgba(46,213,115,0.3)' : 'rgba(255,71,87,0.3)'};
         color:${ok ? '#2ed573' : '#ff4757'};
-    ">${ok ? '✅' : '⚠️'} ${msg}</div>`;
+    ">${ok ? '' : ''} ${msg}</div>`;
             document.body.appendChild(wrap);
             setTimeout(() => wrap.remove(), 3500);
         }
     </script>
 
     <script>
-        /* ── Collapsible section toggle ─────────────────────────── */
+        /* section toggle */
         function toggleSection(id) {
             document.getElementById(id).classList.toggle('open');
         }
 
-        /* ── View Mode ───────────────────────────────────────────── */
+        /* view mode */
         function openPreview() {
             document.getElementById('view-overlay').classList.add('open');
             document.body.style.overflow = 'hidden';
@@ -2206,7 +2198,7 @@ $page_settings = file_exists($page_settings_file)
             }
         });
 
-        /* ── Page visibility toggle ─────────────────────────────── */
+        /* page visibility toggle */
         function togglePage(btn) {
             const page = btn.dataset.page;
             const lbl = btn.querySelector('.tog-lbl');
@@ -2240,7 +2232,7 @@ $page_settings = file_exists($page_settings_file)
                 .finally(() => { btn.disabled = false; });
         }
 
-        /* ── Hash generator ─────────────────────────────────────── */
+        /* hash generator */
         function generateHash() {
             const pw = document.getElementById('hash-input').value;
             if (pw.length < 6) { showToast('Password must be at least 6 characters.', false); return; }
@@ -2271,7 +2263,7 @@ $page_settings = file_exists($page_settings_file)
             navigator.clipboard.writeText(hash)
                 .then(() => showToast('Hash copied to clipboard!', true))
                 .catch(() => {
-                    /* Fallback for non-HTTPS */
+                    /* clipboard fallback */
                     const ta = document.createElement('textarea');
                     ta.value = hash;
                     document.body.appendChild(ta);

@@ -1,14 +1,10 @@
--- ============================================================
--- Restaurant Menu - Database Setup
--- Run this file once in phpMyAdmin or MySQL CLI:
---   mysql -u root -p < setup.sql
--- ============================================================
+-- database setup
 
 CREATE DATABASE IF NOT EXISTS restaurant_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 USE restaurant_db;
 
--- Stores each customer order
+-- customer orders
 CREATE TABLE IF NOT EXISTS orders (
     id           INT AUTO_INCREMENT PRIMARY KEY,
     customer_name VARCHAR(120)   NOT NULL,
@@ -17,7 +13,7 @@ CREATE TABLE IF NOT EXISTS orders (
     order_time   TIMESTAMP      DEFAULT CURRENT_TIMESTAMP
 );
 
--- Stores contact form submissions
+-- contact messages
 CREATE TABLE IF NOT EXISTS contact_messages (
     id             INT AUTO_INCREMENT PRIMARY KEY,
     name           VARCHAR(120)   NOT NULL,
@@ -29,7 +25,7 @@ CREATE TABLE IF NOT EXISTS contact_messages (
     submitted_at   TIMESTAMP      DEFAULT CURRENT_TIMESTAMP
 );
 
--- Stores menu items (managed via admin panel)
+-- menu items
 CREATE TABLE IF NOT EXISTS menu_items (
     id          VARCHAR(20)    PRIMARY KEY,
     category    VARCHAR(50)    NOT NULL,
@@ -43,7 +39,7 @@ CREATE TABLE IF NOT EXISTS menu_items (
     created_at  TIMESTAMP      DEFAULT CURRENT_TIMESTAMP
 );
 
--- ── Seed default menu items (only if table is empty) ──────────
+-- seed menu items
 INSERT IGNORE INTO menu_items (id, category, name, description, price, badge, image_path, sort_order) VALUES
 ('s1', 'Starters', 'Bruschetta',
  'Toasted sourdough topped with marinated cherry tomatoes, fresh basil, and a drizzle of aged balsamic.',
@@ -83,34 +79,28 @@ INSERT IGNORE INTO menu_items (id, category, name, description, price, badge, im
 
 ('dr1', 'Drinks', 'Fresh Citrus Lemonade',
  'Hand-pressed lemons with mint, agave syrup, and sparkling water. Refreshingly vibrant.',
- 50.00, 'Veg', '../Image_Content/lemonade.jfif', 10),
+ 50.00, 'Veg', '../Image_Content/Lemonade-Recipe-10.jpg', 10),
 
 ('dr2', 'Drinks', 'Matcha Latte',
  'Premium ceremonial-grade matcha whisked with oat milk, served over ice with honey.',
- 65.00, 'Veg', '../Image_Content/matcha.jfif', 11);
+ 65.00, 'Veg', '../Image_Content/latte.jpg', 11);
 
--- ============================================================
--- Migration: Order Processing Upgrade
--- Adds cycling order numbers (1–500) and delivery scheduling.
--- Safe to re-run (IF NOT EXISTS / IGNORE).
--- ============================================================
+-- order counter migration
 
--- New columns on orders table
+-- orders table columns
 ALTER TABLE orders
     ADD COLUMN IF NOT EXISTS order_number  SMALLINT UNSIGNED NOT NULL DEFAULT 0 AFTER id,
     ADD COLUMN IF NOT EXISTS scheduled_at  DATETIME DEFAULT NULL AFTER order_time,
     ADD COLUMN IF NOT EXISTS utr_number    VARCHAR(50) DEFAULT NULL AFTER total_price;
 
--- Single-row counter for cycling Order IDs (1–500)
+-- order id counter
 CREATE TABLE IF NOT EXISTS order_counter (
     id          TINYINT UNSIGNED PRIMARY KEY DEFAULT 1,
     next_number SMALLINT UNSIGNED NOT NULL DEFAULT 1
 );
 INSERT IGNORE INTO order_counter (id, next_number) VALUES (1, 1);
 
--- ============================================================
--- Restaurant Table Reservations
--- ============================================================
+-- restaurant tables
 
 CREATE TABLE IF NOT EXISTS `tables` (
     id       INT AUTO_INCREMENT PRIMARY KEY,
@@ -122,7 +112,7 @@ CREATE TABLE IF NOT EXISTS `tables` (
     y        TINYINT UNSIGNED NOT NULL
 );
 
--- Seed 10 tables (safe to re-run)
+-- seed tables
 INSERT IGNORE INTO `tables` (id, name, zone, capacity, status, x, y) VALUES
 (1,  'T1',  'Main',  2, 'FREE',     1, 1),
 (2,  'T2',  'Main',  4, 'RESERVED', 3, 1),
@@ -135,9 +125,7 @@ INSERT IGNORE INTO `tables` (id, name, zone, capacity, status, x, y) VALUES
 (9,  'T9',  'Patio', 4, 'FREE',     1, 3),
 (10, 'T10', 'Patio', 6, 'FREE',     3, 3);
 
--- ============================================================
--- Time-Bound Table Reservations & Cancellation System
--- ============================================================
+-- table reservations
 
 CREATE TABLE IF NOT EXISTS `reservations` (
     id INT AUTO_INCREMENT PRIMARY KEY,

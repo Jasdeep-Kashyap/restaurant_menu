@@ -1,12 +1,10 @@
 <?php
-/**
- * login.php — Authenticated login page for Restaurant Management System backend
- */
+// login page
 require_once '../includes/auth.php';
 
 auth_session_start();
 
-// Already logged in → send to appropriate page
+// check active session
 if (!empty($_SESSION['auth_user'])) {
     $dest = $_SESSION['auth_role'] === 'admin' ? 'admin.php' : 'orders.php';
     header('Location: ' . $dest);
@@ -17,7 +15,7 @@ $error        = '';
 $locked_secs  = 0;
 $logged_out   = isset($_GET['logged_out']);
 
-// Safe return URL — reject host-relative (//evil.com) and absolute URLs
+// safe return url
 $raw_return = $_GET['return'] ?? '';
 $parsed_ret = parse_url($raw_return);
 $return_url = (isset($parsed_ret['path']) && !isset($parsed_ret['host']))
@@ -29,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
 
-    // Check lockout BEFORE attempting password verify
+    // check lockout first
     if (auth_is_locked($username)) {
         $locked_secs = auth_lockout_remaining($username);
         $error = 'Too many failed attempts. Please wait ' . ceil($locked_secs / 60) . ' minute(s) before trying again.';
@@ -37,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $role = auth_attempt($username, $password);
 
         if ($role !== false) {
-            // Regenerate session ID to prevent fixation
+            // prevent session fixation
             session_regenerate_id(true);
             $_SESSION['auth_user'] = $username;
             $_SESSION['auth_role'] = $role;
@@ -59,29 +57,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Staff Login — Restaurant Management System</title>
-    <meta name="description" content="Secure staff login portal for Restaurant Management System.">
+    <title>Staff Login — La Maison</title>
+    <meta name="description" content="Secure staff login portal for La Maison.">
     <meta name="robots" content="noindex, nofollow">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Indie+Flower&family=Outfit:wght@300;400;500;600;700&family=Petit+Formal+Script&display=swap" rel="stylesheet">
     <style>
-        /* ─── Reset & Base ──────────────────────────────────── */
+        /* base reset */
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
         :root {
-            --gold:       #e8a93c;
-            --gold-light: #f0bf66;
-            --gold-dim:   rgba(232,169,60,.18);
-            --bg:         #0d0e12;
-            --surface:    #14161c;
-            --card:       #1a1d26;
-            --border:     rgba(255,255,255,.07);
-            --text:       #e2e6f0;
-            --muted:      #6b7280;
-            --error:      #ff4757;
-            --success:    #2ed573;
-            --radius:     14px;
+            --gold:       #c68b59;
+            --gold-light: #a86e3e;
+            --gold-dim:   rgba(198,139,89,.22);
+            --bg:         #f6ead4;
+            --surface:    #faf3e6;
+            --card:       #fffdf8;
+            --border:     rgba(74,51,39,.14);
+            --text:       #3b281e;
+            --muted:      #7c6252;
+            --error:      #c0392b;
+            --success:    #6b7a4b;
+            --radius:     16px;
         }
 
         html, body {
@@ -92,7 +90,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             overflow: hidden;
         }
 
-        /* ─── Animated Background ───────────────────────────── */
+        /* animated background */
         .login-bg {
             position: fixed; inset: 0; z-index: 0;
             background:
@@ -115,7 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             100% { transform: translateY(-40px); }
         }
 
-        /* ─── Floating orbs ─────────────────────────────────── */
+        /* floating orbs */
         .orb {
             position: fixed;
             border-radius: 50%;
@@ -131,7 +129,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             to   { transform: scale(1.2); opacity: 1;  }
         }
 
-        /* ─── Wrapper ───────────────────────────────────────── */
+        /* wrapper */
         .login-wrap {
             position: relative; z-index: 1;
             min-height: 100vh;
@@ -141,7 +139,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             padding: 24px;
         }
 
-        /* ─── Card ──────────────────────────────────────────── */
+        /* card */
         .login-card {
             width: 100%;
             max-width: 420px;
@@ -160,7 +158,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             to   { opacity: 1; transform: translateY(0)    scale(1);   }
         }
 
-        /* ─── Brand ─────────────────────────────────────────── */
+        /* brand */
         .brand {
             text-align: center;
             margin-bottom: 36px;
@@ -169,17 +167,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 64px; height: 64px;
-            border-radius: 16px;
-            background: var(--gold-dim);
-            border: 1px solid rgba(232,169,60,.25);
-            margin-bottom: 18px;
-            font-size: 26px;
-            box-shadow: 0 8px 24px rgba(232,169,60,.1);
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            margin-bottom: 14px;
+            box-shadow: 0 6px 18px rgba(74,51,39,.08);
         }
         .brand h1 {
-            font-family: 'Playfair Display', serif;
-            font-size: 1.6rem;
+            font-family: 'Petit Formal Script', cursive;
+            font-size: 2rem;
             font-weight: 700;
             color: var(--text);
             letter-spacing: .3px;
@@ -193,7 +191,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             text-transform: uppercase;
         }
 
-        /* ─── Divider ───────────────────────────────────────── */
+        /* divider */
         .divider {
             display: flex;
             align-items: center;
@@ -214,7 +212,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             white-space: nowrap;
         }
 
-        /* ─── Alerts ────────────────────────────────────────── */
+        /* alerts */
         .alert {
             display: flex;
             align-items: center;
@@ -241,7 +239,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             color: #2ed573;
         }
 
-        /* ─── Form ──────────────────────────────────────────── */
+        /* form */
         .form-group { margin-bottom: 20px; }
 
         .form-label {
@@ -267,37 +265,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         .form-input {
             width: 100%;
-            background: rgba(255,255,255,.04);
+            background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 10px;
-            padding: 13px 14px 13px 42px;
+            padding: 13px 14px;
             font-family: 'Outfit', sans-serif;
             font-size: .92rem;
             color: var(--text);
             outline: none;
             transition: border-color .2s, box-shadow .2s, background .2s;
         }
-        .form-input::placeholder { color: rgba(255,255,255,.2); }
+        .form-input::placeholder { color: var(--muted); opacity: .7; }
         .form-input:focus {
-            border-color: rgba(232,169,60,.5);
-            background: rgba(232,169,60,.04);
-            box-shadow: 0 0 0 3px rgba(232,169,60,.08);
+            border-color: var(--gold);
+            background: var(--card);
+            box-shadow: 0 0 0 3px var(--gold-dim);
         }
 
-        /* Password toggle */
+        /* password toggle */
         .toggle-pwd {
             position: absolute;
-            right: 14px; top: 50%;
+            right: 12px; top: 50%;
             transform: translateY(-50%);
             background: none; border: none;
-            cursor: pointer; padding: 2px;
+            cursor: pointer; padding: 4px 6px;
             color: var(--muted);
-            font-size: 17px;
+            font-family: 'Outfit', sans-serif;
+            font-size: .76rem;
+            font-weight: 600;
             transition: color .2s;
         }
-        .toggle-pwd:hover { color: var(--gold); }
+        .toggle-pwd:hover { color: var(--gold-light); }
 
-        /* ─── Submit ────────────────────────────────────────── */
+        /* submit */
         .btn-login {
             width: 100%;
             padding: 14px;
@@ -308,7 +308,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             font-family: 'Outfit', sans-serif;
             font-size: .95rem;
             font-weight: 600;
-            color: #0d0e12;
+            color: #fffdf8;
             cursor: pointer;
             letter-spacing: .3px;
             transition: opacity .2s, transform .15s, box-shadow .2s;
@@ -327,7 +327,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .btn-login:hover::after { opacity: 1; }
         .btn-login:active { transform: translateY(0); }
 
-        /* ─── Footer note ───────────────────────────────────── */
+        /* footer note */
         .login-footer {
             text-align: center;
             margin-top: 28px;
@@ -336,7 +336,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         .login-footer span { color: var(--gold); font-weight: 500; }
 
-        /* ─── Role badges (info row) ────────────────────────── */
+        /* role badges */
         .role-row {
             display: flex;
             gap: 10px;
@@ -352,8 +352,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             letter-spacing: .5px;
             text-transform: uppercase;
         }
-        .role-admin  { background: rgba(232,169,60,.1); border: 1px solid rgba(232,169,60,.2); color: var(--gold); }
-        .role-viewer { background: rgba(99,179,237,.08); border: 1px solid rgba(99,179,237,.18); color: #63b3ed; }
+        .role-admin  { background: rgba(198,139,89,.14); border: 1px solid rgba(198,139,89,.3); color: #a86e3e; }
+        .role-viewer { background: rgba(107,122,75,.14); border: 1px solid rgba(107,122,75,.3); color: #556338; }
         .role-badge small { display: block; font-size: .65rem; opacity: .7; margin-top: 2px; text-transform: none; font-weight: 400; letter-spacing: 0; }
     </style>
 </head>
@@ -366,30 +366,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <div class="login-wrap">
     <div class="login-card">
 
-        <!-- Brand -->
+        <!-- brand -->
         <div class="brand">
-            <div class="brand-icon">🍽️</div>
-            <h1>Restaurant Management System</h1>
+            <div class="brand-icon">
+                <svg viewBox="0 0 64 64" width="34" height="34" fill="none" aria-hidden="true">
+                    <defs>
+                        <mask id="lm-login-mask">
+                            <rect width="64" height="64" fill="white"/>
+                            <path d="M21 17V29C21 31.8 22.8 33.8 24.5 34.2V48H27.5V34.2C29.2 33.8 31 31.8 31 29V17H28.8V26.5H27.1V17H24.9V26.5H23.2V17H21Z" fill="black"/>
+                            <path d="M40.5 17C37.2 17 35 20.6 35 25C35 28.6 36.8 31.5 39 32.3V48H42V32.3C44.2 31.5 46 28.6 46 25C46 20.6 43.8 17 40.5 17Z" fill="black"/>
+                        </mask>
+                    </defs>
+                    <circle cx="32" cy="32" r="28" fill="currentColor" mask="url(#lm-login-mask)"/>
+                </svg>
+            </div>
+            <h1>La Maison</h1>
             <p>Staff Portal</p>
         </div>
 
-        <!-- Divider -->
+        <!-- divider -->
         <div class="divider">
             <span></span><em>Secure Sign-In</em><span></span>
         </div>
 
-        <!-- Alerts -->
+        <!-- alerts -->
         <?php if ($error): ?>
             <div class="alert alert-error" role="alert" id="login-error">
-                🔒 <?= htmlspecialchars($error) ?>
+                 <?= htmlspecialchars($error) ?>
             </div>
         <?php elseif ($logged_out): ?>
             <div class="alert alert-success" role="alert">
-                ✅ You have been signed out successfully.
+                 You have been signed out successfully.
             </div>
         <?php endif; ?>
 
-        <!-- Form -->
+        <!-- form -->
         <form method="POST" action="" novalidate>
             <input type="hidden" name="csrf_token" value="<?= csrf_token() ?>">
             <?php if ($return_url): ?>
@@ -399,7 +410,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="form-group">
                 <label class="form-label" for="username">Username</label>
                 <div class="input-wrap">
-                    <span class="input-icon">👤</span>
                     <input
                         id="username"
                         class="form-input"
@@ -416,7 +426,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="form-group">
                 <label class="form-label" for="password">Password</label>
                 <div class="input-wrap">
-                    <span class="input-icon">🔑</span>
                     <input
                         id="password"
                         class="form-input"
@@ -425,17 +434,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         placeholder="Enter your password"
                         autocomplete="current-password"
                         required
+                        style="padding-right: 54px;"
                     >
-                    <button type="button" class="toggle-pwd" id="toggle-pwd" aria-label="Toggle password visibility" title="Show/hide password">
-                        👁️
-                    </button>
+                    <button type="button" class="toggle-pwd" id="toggle-pwd" aria-label="Toggle password visibility" title="Show/hide password">Show</button>
                 </div>
             </div>
 
             <button type="submit" class="btn-login" id="btn-login">Sign In</button>
         </form>
 
-        <!-- Role info -->
+        <!-- role info -->
         <div class="role-row">
             <div class="role-badge role-admin">
                 Admin
@@ -447,25 +455,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </div>
 
-        <!-- Footer -->
+        <!-- footer -->
         <div class="login-footer">
-            <span>Restaurant Management System</span> · Internal use only
+            <span>La Maison</span> · Internal use only
         </div>
 
-    </div><!-- /.login-card -->
-</div><!-- /.login-wrap -->
+    </div>
+</div>
 
 <script>
-    // Password visibility toggle
+    // password toggle
     const pwdInput  = document.getElementById('password');
     const toggleBtn = document.getElementById('toggle-pwd');
-    toggleBtn.addEventListener('click', () => {
+    toggleBtn.addEventListener('click', () =>{
         const isText = pwdInput.type === 'text';
         pwdInput.type      = isText ? 'password' : 'text';
-        toggleBtn.textContent = isText ? '👁️' : '🙈';
+        toggleBtn.textContent = isText ? 'Show' : 'Hide';
     });
 
-    // Auto-focus first empty field
+    // focus empty field
     const u = document.getElementById('username');
     const p = document.getElementById('password');
     (u.value ? p : u).focus();

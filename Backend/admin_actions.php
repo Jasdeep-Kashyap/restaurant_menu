@@ -1,21 +1,15 @@
 <?php
-/**Hello
- * admin_actions.php — Handles all admin CRUD operations for menu items.
- * 
- * Receives POST requests from admin.php and redirects back with status.
- * Supported actions: toggle_visibility, update_item, add_item, delete_item,
- *                    toggle_page, generate_hash
- */
+// admin crud actions
 
 session_start();
 require_once '../includes/auth.php';
 require_once '../includes/db.php';
 
-// ── Security: require admin login + valid CSRF token ────────
+// require admin auth
 auth_require(['admin']);
 csrf_verify();
 
-// Only accept POST requests
+// post only
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: admin.php');
     exit;
@@ -23,16 +17,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $action = $_POST['action'] ?? '';
 
-// ── Helper: redirect back with status ───────────────────────────
+// redirect helper
 function redirect_back(string $status, string $msg): void {
     header('Location: admin.php?status=' . urlencode($status) . '&msg=' . urlencode($msg));
     exit;
 }
 
-// ── Helper: handle image upload ─────────────────────────────────
+// image upload helper
 function handle_image_upload(string $field = 'item_image'): ?string {
     if (!isset($_FILES[$field]) || $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE) {
-        return null; // No file uploaded
+        return null;
     }
 
     $file = $_FILES[$field];
@@ -41,7 +35,7 @@ function handle_image_upload(string $field = 'item_image'): ?string {
         return null;
     }
 
-    // Validate file type — SVG excluded (XSS risk)
+    // validate image type
     $allowed_types = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
     $finfo = finfo_open(FILEINFO_MIME_TYPE);
     $mime = finfo_file($finfo, $file['tmp_name']);
@@ -51,20 +45,20 @@ function handle_image_upload(string $field = 'item_image'): ?string {
         return null;
     }
 
-    // Validate file size (max 5MB)
-    if ($file['size'] > 5 * 1024 * 1024) {
+    // validate file size
+    if ($file['size'] >5 * 1024 * 1024) {
         return null;
     }
 
-    // Generate unique filename
+    // unique filename
     $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
     if (!$ext) {
         $ext_map = [
-            'image/jpeg' => 'jpg',
-            'image/png' => 'png',
-            'image/gif' => 'gif',
-            'image/webp' => 'webp',
-            'image/svg+xml' => 'svg',
+            'image/jpeg' =>'jpg',
+            'image/png' =>'png',
+            'image/gif' =>'gif',
+            'image/webp' =>'webp',
+            'image/svg+xml' =>'svg',
         ];
         $ext = $ext_map[$mime] ?? 'jpg';
     }
@@ -83,17 +77,15 @@ function handle_image_upload(string $field = 'item_image'): ?string {
     return null;
 }
 
-// ═══════════════════════════════════════════════════════════════
-// ACTION: Toggle Visibility
-// ═══════════════════════════════════════════════════════════════
+// toggle visibility
 if ($action === 'toggle_visibility') {
-    // Detect AJAX request (fetch sends this automatically via FormData)
+    // check ajax request
     $is_ajax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) ||
                (isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false);
 
     $item_id = $_POST['item_id'] ?? '';
     if (!$item_id) {
-        if ($is_ajax) { header('Content-Type: application/json'); echo json_encode(['ok' => false, 'msg' => 'Missing item ID.']); exit; }
+        if ($is_ajax) { header('Content-Type: application/json'); echo json_encode(['ok' =>false, 'msg' =>'Missing item ID.']); exit; }
         redirect_back('error', 'Missing item ID.');
     }
 
@@ -101,17 +93,17 @@ if ($action === 'toggle_visibility') {
         $stmt = $pdo->prepare("UPDATE menu_items SET is_visible = NOT is_visible WHERE id = ?");
         $stmt->execute([$item_id]);
 
-        if ($stmt->rowCount() > 0) {
-            if ($is_ajax) { header('Content-Type: application/json'); echo json_encode(['ok' => true]); exit; }
+        if ($stmt->rowCount() >0) {
+            if ($is_ajax) { header('Content-Type: application/json'); echo json_encode(['ok' =>true]); exit; }
             redirect_back('success', 'Item visibility toggled successfully.');
         } else {
-            if ($is_ajax) { header('Content-Type: application/json'); echo json_encode(['ok' => false, 'msg' => 'Item not found.']); exit; }
+            if ($is_ajax) { header('Content-Type: application/json'); echo json_encode(['ok' =>false, 'msg' =>'Item not found.']); exit; }
             redirect_back('error', 'Item not found.');
         }
     } catch (PDOException $e) {
         if ($is_ajax) {
             header('Content-Type: application/json');
-            echo json_encode(['ok' => false, 'msg' => 'Database error. Please try again.']);
+            echo json_encode(['ok' =>false, 'msg' =>'Database error. Please try again.']);
             exit;
         }
         error_log('[admin_actions] toggle_visibility DB error: ' . $e->getMessage());
@@ -119,9 +111,7 @@ if ($action === 'toggle_visibility') {
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// ACTION: Update Item
-// ═══════════════════════════════════════════════════════════════
+// update item
 elseif ($action === 'update_item') {
     $item_id     = trim($_POST['item_id'] ?? '');
     $name        = trim($_POST['item_name'] ?? '');
@@ -136,7 +126,7 @@ elseif ($action === 'update_item') {
         redirect_back('error', 'Please fill in all required fields.');
     }
 
-    // Handle image upload
+    // handle image upload
     $new_image = handle_image_upload('item_image');
 
     try {
@@ -161,9 +151,7 @@ elseif ($action === 'update_item') {
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// ACTION: Add New Item
-// ═══════════════════════════════════════════════════════════════
+// add item
 elseif ($action === 'add_item') {
     $item_id     = trim($_POST['item_id'] ?? '');
     $name        = trim($_POST['item_name'] ?? '');
@@ -178,17 +166,17 @@ elseif ($action === 'add_item') {
         redirect_back('error', 'Please fill in all required fields.');
     }
 
-    // Check for duplicate ID
+    // check duplicate id
     $check = $pdo->prepare("SELECT COUNT(*) FROM menu_items WHERE id = ?");
     $check->execute([$item_id]);
-    if ($check->fetchColumn() > 0) {
+    if ($check->fetchColumn() >0) {
         redirect_back('error', "Item ID \"$item_id\" already exists. Please use a unique ID.");
     }
 
-    // Handle image upload
+    // handle image upload
     $image_path = handle_image_upload('item_image');
     if (!$image_path) {
-        $image_path = '../Image_Content/image.svg'; // Default placeholder
+        $image_path = '../Image_Content/image.svg';
     }
 
     try {
@@ -205,9 +193,7 @@ elseif ($action === 'add_item') {
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// ACTION: Delete Item
-// ═══════════════════════════════════════════════════════════════
+// delete item
 elseif ($action === 'delete_item') {
     $item_id = trim($_POST['item_id'] ?? '');
     if (!$item_id) {
@@ -215,7 +201,7 @@ elseif ($action === 'delete_item') {
     }
 
     try {
-        // Get the item name for the success message
+        // fetch item name
         $name_stmt = $pdo->prepare("SELECT name FROM menu_items WHERE id = ?");
         $name_stmt->execute([$item_id]);
         $item_name = $name_stmt->fetchColumn() ?: 'Item';
@@ -223,7 +209,7 @@ elseif ($action === 'delete_item') {
         $stmt = $pdo->prepare("DELETE FROM menu_items WHERE id = ?");
         $stmt->execute([$item_id]);
 
-        if ($stmt->rowCount() > 0) {
+        if ($stmt->rowCount() >0) {
             redirect_back('success', "\"$item_name\" has been deleted.");
         } else {
             redirect_back('error', 'Item not found.');
@@ -234,9 +220,7 @@ elseif ($action === 'delete_item') {
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// ACTION: Toggle Page Visibility
-// ═══════════════════════════════════════════════════════════════
+// toggle page visibility
 elseif ($action === 'toggle_page') {
     $is_ajax = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) ||
                (isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false);
@@ -245,7 +229,7 @@ elseif ($action === 'toggle_page') {
     $allowed_pages = ['about', 'contact', 'surprise'];
 
     if (!in_array($page, $allowed_pages, true)) {
-        if ($is_ajax) { header('Content-Type: application/json'); echo json_encode(['ok' => false, 'msg' => 'Invalid page.']); exit; }
+        if ($is_ajax) { header('Content-Type: application/json'); echo json_encode(['ok' =>false, 'msg' =>'Invalid page.']); exit; }
         redirect_back('error', 'Invalid page.');
     }
 
@@ -257,34 +241,30 @@ elseif ($action === 'toggle_page') {
     if (file_put_contents($settings_file, json_encode($settings, JSON_PRETTY_PRINT)) !== false) {
         if ($is_ajax) {
             header('Content-Type: application/json');
-            echo json_encode(['ok' => true, 'visible' => $new_state]);
+            echo json_encode(['ok' =>true, 'visible' =>$new_state]);
             exit;
         }
         redirect_back('success', 'Page visibility updated.');
     } else {
-        if ($is_ajax) { header('Content-Type: application/json'); echo json_encode(['ok' => false, 'msg' => 'Could not write settings file.']); exit; }
+        if ($is_ajax) { header('Content-Type: application/json'); echo json_encode(['ok' =>false, 'msg' =>'Could not write settings file.']); exit; }
         redirect_back('error', 'Could not save settings. Check file permissions.');
     }
 }
 
-// ═══════════════════════════════════════════════════════════════
-// ACTION: Generate bcrypt hash (for credentials helper)
-// ═══════════════════════════════════════════════════════════════
+// generate password hash
 elseif ($action === 'generate_hash') {
     header('Content-Type: application/json');
     $password = $_POST['password'] ?? '';
     if (strlen($password) < 6) {
-        echo json_encode(['ok' => false, 'msg' => 'Password must be at least 6 characters.']);
+        echo json_encode(['ok' =>false, 'msg' =>'Password must be at least 6 characters.']);
         exit;
     }
-    $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 10]);
-    echo json_encode(['ok' => true, 'hash' => $hash]);
+    $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' =>10]);
+    echo json_encode(['ok' =>true, 'hash' =>$hash]);
     exit;
 }
 
-// ═══════════════════════════════════════════════════════════════
-// Unknown action
-// ═══════════════════════════════════════════════════════════════
+// unknown action
 else {
     redirect_back('error', 'Unknown action.');
 }

@@ -1,5 +1,5 @@
 <?php
-// cashfree_return.php — Handles return redirect from Cashfree PG
+// cashfree return handler
 session_start();
 require_once '../includes/db.php';
 require_once '../includes/cashfree_config.php';
@@ -11,7 +11,7 @@ if ($cf_order_id === '') {
     exit;
 }
 
-// Retrieve pending order details from session
+// pending order details
 $pending_key = 'pending_order_' . $cf_order_id;
 $pending_data = $_SESSION[$pending_key] ?? null;
 
@@ -26,8 +26,7 @@ $total_price    = $pending_data['total_price'];
 $scheduled_date = $pending_data['scheduled_date'];
 $scheduled_time = $pending_data['scheduled_time'];
 
-// Verify payment status with Cashfree API
-// ✅ FIXED (CRIT-2): Default to NOT paid — must be explicitly confirmed by API
+// verify payment status
 $is_paid = false;
 $utr_number = 'CF_' . strtoupper(substr(md5($cf_order_id), 0, 10));
 
@@ -38,7 +37,7 @@ if ($status_res['success']) {
         $is_paid = true;
     }
 } else {
-    // API call failed — log it and deny order to prevent bypass
+    // api call failed
     error_log('[cashfree_return] Status check failed for order ' . $cf_order_id . ': ' . ($status_res['error'] ?? 'unknown'));
 }
 
@@ -47,7 +46,7 @@ if (!$is_paid) {
     exit;
 }
 
-// Parse scheduled datetime
+// parse schedule
 $scheduled_at = null;
 if ($scheduled_date !== '' && $scheduled_time !== '') {
     try {
@@ -58,41 +57,41 @@ if ($scheduled_date !== '' && $scheduled_time !== '') {
     }
 }
 
-/* ── Save order to DB with cycling Order ID ──────────────── */
+// save order
 try {
     $pdo->beginTransaction();
 
-    // Lock & read counter
+    // lock counter
     $counter_row = $pdo->query("SELECT next_number FROM order_counter WHERE id = 1 FOR UPDATE")->fetch();
     $order_number = (int) ($counter_row['next_number'] ?? 1);
 
-    // Insert order into database
+    // insert order
     $stmt = $pdo->prepare(
         "INSERT INTO orders (order_number, customer_name, items, total_price, utr_number, scheduled_at)
          VALUES (:order_number, :name, :items, :total, :utr, :scheduled)"
     );
     $stmt->execute([
-        ':order_number' => $order_number,
-        ':name'         => htmlspecialchars($customer_name, ENT_QUOTES, 'UTF-8'),
-        ':items'        => $items_json,
-        ':total'        => $total_price,
-        ':utr'          => htmlspecialchars($utr_number, ENT_QUOTES, 'UTF-8'),
-        ':scheduled'    => $scheduled_at,
+        ':order_number' =>$order_number,
+        ':name'         =>htmlspecialchars($customer_name, ENT_QUOTES, 'UTF-8'),
+        ':items'        =>$items_json,
+        ':total'        =>$total_price,
+        ':utr'          =>htmlspecialchars($utr_number, ENT_QUOTES, 'UTF-8'),
+        ':scheduled'    =>$scheduled_at,
     ]);
 
-    // Increment counter (1-500)
+    // increment counter
     $next = ($order_number >= 500) ? 1 : $order_number + 1;
     $pdo->prepare("UPDATE order_counter SET next_number = :next WHERE id = 1")
-        ->execute([':next' => $next]);
+        ->execute([':next' =>$next]);
 
     $pdo->commit();
 
-    // Cleanup session
+    // clear session
     unset($_SESSION[$pending_key]);
     $_SESSION['cart'] = [];
 
-    // Success redirect
-    $msg = "Order #{$order_number} placed successfully via Cashfree Gateway! 🎉";
+    // success redirect
+    $msg = "Order #{$order_number} placed successfully via Cashfree Gateway! ";
     if ($scheduled_at) {
         $msg .= " Scheduled for " . (new DateTime($scheduled_at))->format('M j, g:i A') . ".";
     }

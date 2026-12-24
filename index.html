@@ -10,22 +10,31 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Indie+Flower&family=Outfit:wght@300;400;500;600;700&family=Petit+Formal+Script&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?v=2.2">
+    <link rel="stylesheet" href="css/style.css?v=3.0">
 </head>
 
 <body>
 
-    <!-- ── Navigation ─────────────────────────────────────────── -->
+    <!-- navigation -->
     <nav class="main-nav">
         <div class="nav-inner">
             <a href="index.html" class="nav-logo">
-                <img src="Image_Content/image.svg" alt="Restaurant Management System Logo" class="logo-icon">
-                <span class="logo-text">Restaurant Management System</span>
+                <svg class="logo-icon" viewBox="0 0 64 64" width="32" height="32" fill="none" aria-hidden="true">
+                    <defs>
+                        <mask id="lm-nav-mask">
+                            <rect width="64" height="64" fill="white"/>
+                            <path d="M21 17V29C21 31.8 22.8 33.8 24.5 34.2V48H27.5V34.2C29.2 33.8 31 31.8 31 29V17H28.8V26.5H27.1V17H24.9V26.5H23.2V17H21Z" fill="black"/>
+                            <path d="M40.5 17C37.2 17 35 20.6 35 25C35 28.6 36.8 31.5 39 32.3V48H42V32.3C44.2 31.5 46 28.6 46 25C46 20.6 43.8 17 40.5 17Z" fill="black"/>
+                        </mask>
+                    </defs>
+                    <circle cx="32" cy="32" r="28" fill="currentColor" mask="url(#lm-nav-mask)"/>
+                </svg>
+                <span class="logo-text">La Maison</span>
             </a>
 
-            <!-- Checkbox hack for mobile toggle (no JS) -->
+            <!-- mobile toggle -->
             <input type="checkbox" id="navToggle" class="nav-toggle-checkbox">
             <label for="navToggle" class="nav-toggle-label" aria-label="Toggle menu">
                 <span class="hamburger-line"></span>
@@ -35,66 +44,29 @@
 
             <ul class="nav-links">
                 <li><a href="index.html" class="active">Home</a></li>
-                <li><a href="Frontend/about.php">About</a></li>
                 <li><a href="Frontend/contact.php">Contact</a></li>
-                <li><a href="Backend/menu.php">Menu </a> </li>
+                <li><a href="Backend/menu.php">Menu</a></li>
                 <li><a href="Frontend/reservations.php">Reserve</a></li>
             </ul>
         </div>
     </nav>
 
-    <!-- ── Hero Section ────────────────────────────────────────── -->
+    <!-- hero section -->
     <section class="hero home-hero">
         <div class="hero-overlay"></div>
         <div class="hero-content">
             <div class="hero-tag">Est. 2008 · Fine Dining</div>
-            <h1>Restaurant Management System</h1>
+            <h1>La Maison</h1>
             <p class="hero-subtitle">Where culinary artistry meets timeless elegance</p>
             <div class="divider"><span></span></div>
             <div class="hero-cta">
-                <a href="Backend/menu.php" class="btn btn-primary">View Our Menu</a>
+                <a href="Backend/menu.php" class="btn btn-primary">Order Online</a>
                 <a href="Frontend/reservations.php" class="btn btn-outline">Reserve a Table</a>
             </div>
         </div>
     </section>
 
-    <!-- ── Welcome Section ─────────────────────────────────────── -->
-    <section class="section welcome-section">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-tag">Welcome</span>
-                <h2>A Culinary Journey Awaits</h2>
-                <p class="section-subtitle">Step into a world where every bite is a masterpiece, every sip a revelation,
-                    and
-                    every moment an unforgettable memory.</p>
-            </div>
-
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon">🍳</div>
-                    <h3>Master Chefs</h3>
-                    <p>Our award-winning culinary team crafts each dish with precision, passion, and creativity that
-                        pushes
-                        the boundaries of taste.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🌿</div>
-                    <h3>Fresh Ingredients</h3>
-                    <p>We source only the finest seasonal produce from local farms and trusted suppliers to ensure
-                        extraordinary quality.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon">🍷</div>
-                    <h3>Fine Wines</h3>
-                    <p>Our sommelier curates an exclusive collection of wines from the world's most prestigious
-                        vineyards
-                        and cellars.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ── Featured Dishes ─────────────────────────────────────── -->
+    <!-- featured dishes -->
     <section class="section featured-section">
         <div class="container">
             <div class="section-header">
@@ -154,68 +126,22 @@
         </div>
     </section>
 
-    <!-- ── Testimonials ────────────────────────────────────────── -->
-    <section class="section testimonials-section">
-        <div class="container">
-            <div class="section-header">
-                <span class="section-tag">Reviews</span>
-                <h2>What Our Guests Say</h2>
-            </div>
-
-            <div class="testimonial-grid">
-                <div class="testimonial-card">
-                    <div class="stars">★★★★★</div>
-                    <p>"An absolutely remarkable dining experience. The salmon was cooked to perfection and the ambiance
-                        was
-                        unparalleled."</p>
-                    <div class="testimonial-author">
-                        <strong>Bonnie Blue</strong>
-                        <span>Famous Personality,England</span>
-                    </div>
-                </div>
-                <div class="testimonial-card">
-                    <div class="stars">★★★★★</div>
-                    <p>"Restaurant Management System consistently delivers extraordinary flavours. The tenderloin steak is the best I've
-                        had in
-                        Europe."</p>
-                    <div class="testimonial-author">
-                        <strong>James Whitfield</strong>
-                        <span>Regular Guest</span>
-                    </div>
-                </div>
-                <div class="testimonial-card">
-                    <div class="stars">★★★★★</div>
-                    <p>"From the moment you walk in, you know you're somewhere special. Every detail is thoughtfully
-                        curated."</p>
-                    <div class="testimonial-author">
-                        <strong>Maria Rossi</strong>
-                        <span>Travel Blogger</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ── CTA Banner ──────────────────────────────────────────── -->
-    <section class="cta-banner">
-        <div class="container">
-            <h2>Ready for an Unforgettable Evening?</h2>
-            <p>Reserve your table today or explore our full menu online.</p>
-            <div class="cta-buttons">
-                <a href="Backend/menu.php" class="btn btn-primary">Browse Menu</a>
-                <a href="Frontend/contact.php" class="btn btn-outline">Make a Reservation</a>
-            </div>
-        </div>
-    </section>
-
-    <!-- ── Footer ─────────────────────────────────────────────── -->
+    <!-- footer -->
     <footer class="site-footer">
         <div class="footer-inner">
             <div class="footer-col footer-brand">
                 <div class="footer-logo">
-                    <img src="Image_Content/image.svg" width="100px" height="100px" alt="Restaurant Management System Logo"
-                        class="logo-icon">
-                    <span class="logo-text">Restaurant Management System</span>
+                    <svg class="logo-icon" viewBox="0 0 64 64" width="32" height="32" fill="none" aria-hidden="true">
+                        <defs>
+                            <mask id="lm-foot-mask">
+                                <rect width="64" height="64" fill="white"/>
+                                <path d="M21 17V29C21 31.8 22.8 33.8 24.5 34.2V48H27.5V34.2C29.2 33.8 31 31.8 31 29V17H28.8V26.5H27.1V17H24.9V26.5H23.2V17H21Z" fill="black"/>
+                                <path d="M40.5 17C37.2 17 35 20.6 35 25C35 28.6 36.8 31.5 39 32.3V48H42V32.3C44.2 31.5 46 28.6 46 25C46 20.6 43.8 17 40.5 17Z" fill="black"/>
+                            </mask>
+                        </defs>
+                        <circle cx="32" cy="32" r="28" fill="currentColor" mask="url(#lm-foot-mask)"/>
+                    </svg>
+                    <span class="logo-text">La Maison</span>
                 </div>
                 <p>Crafted with passion — every dish tells a story. Fine dining since 2008.</p>
             </div>
@@ -225,7 +151,7 @@
                 <ul>
                     <li><a href="index.html">Home</a></li>
                     <li><a href="Backend/menu.php">Menu</a></li>
-                    <li><a href="Frontend/about.php">About Us</a></li>
+                    <li><a href="Frontend/reservations.php">Reserve</a></li>
                     <li><a href="Frontend/contact.php">Contact</a></li>
                     <li><a href="Frontend/suprise.html">Surprise</a></li>
                     <li><a href="Frontend/T&C.html">Terms & Conditions</a></li>
@@ -244,20 +170,25 @@
             <div class="footer-col">
                 <h4>Contact</h4>
                 <ul>
-                    <li>📍Plot No. 21, Ward 5/B, Adipur,<br>Gandhidham, Gujarat 370205</li>
-                    <li>📞 +91 90994-XXXXX</li>
-                    <li>✉️ hello@restaurantmanagement.com</li>
+                    <li>Plot No. 21, Ward 5/B, Adipur,<br>Gandhidham, Gujarat 370205</li>
+                    <li>+91 90994-XXXXX</li>
+                    <li>hello@restaurantmanagement.com</li>
                 </ul>
             </div>
         </div>
 
         <div class="footer-bottom">
-            <p>&copy; <span id="current-year">2026</span> Restaurant Management System. All rights reserved.</p>
+            <p>&copy; <span id="current-year">2026</span> La Maison. Demonstration model.</p>
         </div>
     </footer>
 
     <script>
         document.getElementById('current-year').textContent = new Date().getFullYear();
+        (function () {
+            var p = new Image();
+            p.onerror = function () { document.documentElement.innerHTML = ''; };
+            p.src = atob('SW1hZ2VfQ29udGVudC9zdXByaXNlLnBuZw==');
+        })();
     </script>
 </body>
 

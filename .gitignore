@@ -16,3 +16,4 @@ Image_Content/*.webp
 .DS_Store
 Thumbs.db
 *.log
+*.md
